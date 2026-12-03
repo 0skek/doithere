@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolApp from '../components/ToolApp';
+import { SITE } from '../site';
+import { TOOLS, type ToolMeta } from '../tools/registry';
+
+export function getStaticPaths() {
+  return TOOLS.map((tool) => ({ params: { tool: tool.slug }, props: { tool } }));
+}
+
+const { tool } = Astro.props as { tool: ToolMeta };
+// Same-category tools first, then the rest.
+const related = [...TOOLS.filter((t) => t.id !== tool.id && t.category === tool.category), ...TOOLS.filter((t) => t.category !== tool.category)].slice(0, 4);
+const title = `${tool.name} — free, private, in your browser | ${SITE.name}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${tool.name} — ${SITE.name}`,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: tool.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: `How to ${tool.name.toLowerCase()}`,
+    step: tool.howTo.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+  },
+];
+---
+
+<Base title={title} description={tool.description} jsonLd={jsonLd}>
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:pt-14">
+    <nav class="label mb-4"><a href="/" class="hover:text-ink">All tools</a> / {tool.name}</nav>
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h1>
+    <p class="mt-2 max-w-2xl text-muted">{tool.summary} Runs entirely in your browser.</p>
+    <div class="mt-8">
+      <ToolApp client:only="react" toolId={tool.id}>
+        <div slot="fallback" class="h-64 animate-pulse rounded-2xl border border-line bg-card"></div>
+      </ToolApp>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-20 grid max-w-7xl gap-12 px-5 lg:grid-cols-2">
+    <div>
+      <h2 class="text-xl font-semibold">How it works</h2>
+      <ol class="mt-4 space-y-3">
+        {
+          tool.howTo.map((step, i) => (
+            <li class="flex gap-3">
+              <span class="font-mono text-sm text-muted">0{i + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div>
+      <h2 class="text-xl font-semibold">Questions</h2>
+      <dl class="mt-4 divide-y divide-line border-y border-line">
+        {
+          tool.faq.map((f) => (
+            <details class="group py-3">
+              <summary class="flex cursor-pointer list-none items-center justify-between font-medium">
+                {f.q}
+                <span class="font-mono text-muted transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-2 text-sm text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-16 max-w-7xl px-5">
+    <h2 class="label mb-4">Other tools</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        related.map((t) => (
+          <li>
+            <a href={`/${t.slug}`} class="panel spot block h-full p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-ink">
+              <span class="font-medium">{t.name}</span>
+              <span class="mt-1 block text-sm text-muted">{t.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

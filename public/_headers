@@ -1,0 +1,16 @@
+# Cloudflare Pages headers.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Cross-origin isolation enables SharedArrayBuffer → multi-threaded WASM for the AI model.
+# Scoped to the pages that need it: COEP breaks third-party embeds (ads, donation widgets),
+# so never set it site-wide. "credentialless" still allows the model CDN fetches.
+/remove-background
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

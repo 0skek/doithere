@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.DS_Store
+.env
+tests/fixtures
+tests/out
+__pycache__
+public/pdfjs
+.wrangler

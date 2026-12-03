@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site';
+import { TOOLS } from '../tools/registry';
+import CommandPalette from '../components/CommandPalette';
+import PrivacyCounter from '../components/PrivacyCounter';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: object[];
+}
+const { title, description, jsonLd = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const paletteTools = TOOLS.map(({ id, slug, name, summary, keywords }) => ({ id, slug, name, summary, keywords }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#16150f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  </head>
+  <body class="min-h-dvh">
+    <header class="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur">
+      <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-5">
+        <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight">
+          <span aria-hidden="true" class="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[13px] text-paper">[]</span>
+          {SITE.name}
+        </a>
+        <div class="ml-auto flex items-center gap-3">
+          <PrivacyCounter client:idle />
+          <CommandPalette client:idle tools={paletteTools} />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-24 border-t border-line">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>{SITE.tagline}</p>
+        <nav class="flex gap-5">
+          <a class="hover:text-ink" href="/privacy">How privacy works</a>
+          <a class="hover:text-ink" href="/">All tools</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      // Feed pointer position to .spot cards (CSS draws the glow). Mouse only; touch has no hover.
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const el = (e.target as Element | null)?.closest<HTMLElement>('.spot');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--x', `${e.clientX - r.left}px`);
+        el.style.setProperty('--y', `${e.clientY - r.top}px`);
+      }, { passive: true });
+
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+import { toolById, type ToolMeta } from '../tools/registry';
+import { recents, takeFiles } from '../lib/storage';
+
+export interface ToolProps {
+  tool: ToolMeta;
+  initialFiles: File[];
+  /** Page-chosen starting preset, e.g. the exam on /ibps-po-photo-resize. */
+  preset?: string;
+}
+
+// Each tool is its own chunk: the ASCII page never ships the AI pipeline, and vice versa.
+const COMPONENTS: Record<string, () => Promise<{ default: ComponentType<ToolProps> }>> = {
+  compress: () => import('./tools/CompressTool'),
+  resize: () => import('./tools/ResizeTool'),
+  convert: () => import('./tools/ConvertTool'),
+  metadata: () => import('./tools/MetadataTool'),
+  ascii: () => import('./tools/AsciiTool'),
+  'bg-remove': () => import('./tools/BgRemoveTool'),
+  'pdf-merge': () => import('./tools/PdfMergeTool'),
+  'pdf-organize': () => import('./tools/PdfOrganizeTool'),
+  'pdf-split': () => import('./tools/PdfSplitTool'),
+  'pdf-compress': () => import('./tools/PdfCompressTool'),
+  'images-to-pdf': () => import('./tools/ImagesToPdfTool'),
+  'pdf-to-images': () => import('./tools/PdfToImagesTool'),
+  'exam-photo': () => import('./tools/ExamPhotoTool'),
+  'photo-sign-merge': () => import('./tools/MergeTool'),
+  'doc-scan': () => import('./tools/ScanTool'),
+  'upi-qr': () => import('./tools/UpiQrTool'),
+  'gst-invoice': () => import('./tools/GstInvoiceTool'),
+  'rent-receipt': () => import('./tools/RentReceiptTool'),
+};
+
+const lazyCache: Record<string, ComponentType<ToolProps>> = {};
+
+export default function ToolApp({ toolId, preset }: { toolId: string; preset?: string }) {
+  const tool = toolById(toolId)!;
+  const [initial, setInitial] = useState<File[] | null>(null);
+
+  useEffect(() => {
+    recents.add(toolId);
+    takeFiles().then(setInitial);
+  }, [toolId]);
+
+  if (!COMPONENTS[toolId]) return <p className="text-bad">Unknown tool.</p>;
+  lazyCache[toolId] ??= lazy(COMPONENTS[toolId]);
+  const Tool = lazyCache[toolId];
+
+  const fallback = <div className="h-64 animate-pulse rounded-2xl border border-line bg-card" />;
+  if (!initial) return fallback;
+  return (
+    <Suspense fallback={fallback}>
+      <Tool tool={tool} initialFiles={initial} preset={preset} />
+    </Suspense>
+  );
+}

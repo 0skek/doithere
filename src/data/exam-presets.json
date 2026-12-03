@@ -1,0 +1,92 @@
+{
+  "$comment": "Exam upload specs. Every value here must come from the official notification linked in `source`, read on the `verified` date. A wrong spec gets a form rejected: never add or change an entry from a coaching site or memory. When `w`/`h` come from us rather than the exam (`dims: \"free\"`), the exam only fixes the file size and the spec checker says so. KB ranges are checked against both 1 KB = 1000 and 1 KB = 1024 bytes.",
+  "exams": [
+    {
+      "id": "ibps-po",
+      "name": "IBPS PO / MT",
+      "short": "IBPS PO",
+      "body": "Institute of Banking Personnel Selection",
+      "cycle": "CRP PO/MT-XV (vacancies 2026-27)",
+      "source": {
+        "title": "IBPS CRP PO/MT-XV detailed notification",
+        "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XV_10.7.25.pdf"
+      },
+      "verified": "2026-12-03",
+      "notes": [
+        "A live photo is also captured by webcam or phone inside the application form. This file is the separate scanned photo.",
+        "Signatures in CAPITAL LETTERS are not accepted.",
+        "Declaration text (in your own handwriting, in English): “I, ____ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.”"
+      ],
+      "docs": {
+        "photo": { "w": 200, "h": 230, "dims": "preferred", "minKb": 20, "maxKb": 50, "rule": "Recent passport-style colour photo, light (preferably white) background. No caps or dark glasses." },
+        "signature": { "w": 140, "h": 60, "dims": "preferred", "minKb": 10, "maxKb": 20, "rule": "Sign on white paper with a black ink pen." },
+        "thumb": { "w": 240, "h": 240, "dims": "preferred", "minKb": 20, "maxKb": 50, "rule": "Left thumb impression on white paper, black or blue ink. 200 DPI (3 × 3 cm)." },
+        "declaration": { "w": 800, "h": 400, "dims": "preferred", "minKb": 50, "maxKb": 100, "rule": "Handwritten in English on white paper with black ink. 200 DPI (10 × 5 cm)." }
+      }
+    },
+    {
+      "id": "sbi-clerk",
+      "name": "SBI Clerk (Junior Associate)",
+      "short": "SBI Clerk",
+      "body": "State Bank of India",
+      "cycle": "Junior Associates 2026, Advt. CRPD/CR/2026-27/17",
+      "source": {
+        "title": "SBI Junior Associates 2026 detailed advertisement, Annexure II",
+        "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf"
+      },
+      "verified": "2026-12-03",
+      "notes": [
+        "A live photo is also captured by webcam or phone inside the application form. This file is the separate scanned photo.",
+        "Signatures and the declaration in CAPITAL LETTERS are not accepted.",
+        "Declaration text (in your own handwriting, in English): “I, ____ (Name of the candidate), Date of Birth ____, hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required. The signature, photograph and left thumb impression is of mine.”"
+      ],
+      "docs": {
+        "photo": { "w": 200, "h": 230, "dims": "preferred", "minKb": 20, "maxKb": 50, "rule": "Recent passport-style colour photo (4.5 × 3.5 cm), light (preferably white) background. No caps or dark glasses." },
+        "signature": { "w": 140, "h": 60, "dims": "preferred", "minKb": 10, "maxKb": 20, "rule": "Sign on white paper with a black ink pen." },
+        "thumb": { "w": 240, "h": 240, "dims": "preferred", "minKb": 20, "maxKb": 50, "rule": "Left thumb impression on white paper, black or blue ink. 200 DPI (3 × 3 cm)." },
+        "declaration": { "w": 800, "h": 400, "dims": "preferred", "minKb": 50, "maxKb": 100, "rule": "Handwritten in English on white paper with black ink. 200 DPI (10 × 5 cm)." }
+      }
+    },
+    {
+      "id": "jee-main",
+      "name": "JEE (Main)",
+      "short": "JEE Main",
+      "body": "National Testing Agency",
+      "cycle": "JEE (Main) 2026 Information Bulletin",
+      "source": {
+        "title": "JEE (Main) 2026 Information Bulletin (NTA)",
+        "url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/11/202511021649722475.pdf"
+      },
+      "verified": "2026-12-03",
+      "notes": [
+        "NTA fixes the file size, not the pixel size. We use the passport ratio (3.5 × 4.5).",
+        "A live photo is also taken inside the application form.",
+        "If a newer bulletin is out for your session, check its limits against these."
+      ],
+      "docs": {
+        "photo": { "w": 350, "h": 450, "dims": "free", "minKb": 10, "maxKb": 200, "rule": "Recent passport-size colour photo, 80% face visible (without mask) including ears, white background." },
+        "signature": { "w": 450, "h": 150, "dims": "free", "minKb": 10, "maxKb": 100, "rule": "Clearly legible signature." }
+      }
+    },
+    {
+      "id": "cuet-ug",
+      "name": "CUET (UG)",
+      "short": "CUET UG",
+      "body": "National Testing Agency",
+      "cycle": "CUET (UG) 2026 Information Bulletin",
+      "source": {
+        "title": "CUET (UG) 2026 Information Bulletin (NTA)",
+        "url": "https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2026/01/202601031633478370.pdf"
+      },
+      "verified": "2026-12-03",
+      "notes": [
+        "NTA fixes the file size, not the pixel size. We use the passport ratio (3.5 × 4.5).",
+        "A live photo is also taken inside the application form."
+      ],
+      "docs": {
+        "photo": { "w": 350, "h": 450, "dims": "free", "minKb": 10, "maxKb": 200, "rule": "Recent passport-size colour photo, 80% face visible (including ears, without a mask), white background." },
+        "signature": { "w": 450, "h": 150, "dims": "free", "minKb": 10, "maxKb": 50, "rule": "Clearly legible signature." }
+      }
+    }
+  ]
+}

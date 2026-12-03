@@ -1,0 +1,150 @@
+---
+// One static page per exam (/ibps-po-photo-resize …): the spec table is plain
+// HTML for search engines and for people who just want the numbers; the tool
+// below starts with that exam selected.
+import Base from '../layouts/Base.astro';
+import ToolApp from '../components/ToolApp';
+import { SITE } from '../site';
+import { toolById } from '../tools/registry';
+import { DOC_LABEL, DOC_ORDER, EXAMS, examPagePath, formatVerified, type ExamPreset } from '../lib/exam';
+
+export function getStaticPaths() {
+  return EXAMS.map((exam) => ({ params: { exam: exam.id }, props: { exam } }));
+}
+
+const { exam } = Astro.props as { exam: ExamPreset };
+const tool = toolById('exam-photo')!;
+const docs = DOC_ORDER.filter((k) => exam.docs[k]).map((k) => [k, exam.docs[k]!] as const);
+const photo = exam.docs.photo!;
+const sign = exam.docs.signature;
+const title = `${exam.short} photo & signature size — resize free, no upload | ${SITE.name}`;
+const description = `${exam.short} photo ${photo.minKb}–${photo.maxKb} KB${photo.dims !== 'free' ? ` at ${photo.w}×${photo.h} px` : ''}${sign ? `, signature ${sign.minKb}–${sign.maxKb} KB` : ''}. Resize and check every rule in your browser — nothing is uploaded.`;
+
+const faq = [
+  {
+    q: `What is the ${exam.short} photo size?`,
+    a: `${photo.dims === 'free' ? `Any pixel size` : `${photo.w} × ${photo.h} pixels (${photo.dims})`}, between ${photo.minKb} KB and ${photo.maxKb} KB, in JPG format. ${photo.rule}`,
+  },
+  ...(sign
+    ? [
+        {
+          q: `What is the ${exam.short} signature size?`,
+          a: `${sign.dims === 'free' ? `Any pixel size` : `${sign.w} × ${sign.h} pixels (${sign.dims})`}, between ${sign.minKb} KB and ${sign.maxKb} KB, in JPG format. ${sign.rule}`,
+        },
+      ]
+    : []),
+  { q: 'Where do these numbers come from?', a: `${exam.source.title}, checked on ${formatVerified(exam.verified)}. Always follow the notification for your cycle if it differs.` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+const others = EXAMS.filter((e) => e.id !== exam.id);
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <section class="mx-auto max-w-7xl px-5 pt-10 sm:pt-14">
+    <nav class="label mb-4"><a href="/" class="hover:text-ink">All tools</a> / <a href={`/${tool.slug}`} class="hover:text-ink">Exam photo resizer</a> / {exam.short}</nav>
+    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{exam.short} photo & signature resizer</h1>
+    <p class="mt-2 max-w-2xl text-muted">Exact size and KB range for {exam.name}, checked rule by rule. Runs entirely in your browser — your photo is never uploaded.</p>
+
+    <div class="mt-6 rounded-2xl border border-line bg-card">
+      {/* Phones: one card per document. Wider screens: a table. */}
+      <ul class="divide-y divide-line sm:hidden">
+        {
+          docs.map(([k, d]) => (
+            <li class="px-4 py-3">
+              <p class="flex items-baseline justify-between gap-3">
+                <span class="font-medium">{DOC_LABEL[k]}</span>
+                <span class="font-mono text-sm whitespace-nowrap">
+                  {d.dims === 'free' ? '' : `${d.w}×${d.h} · `}
+                  {d.minKb}–{d.maxKb} KB
+                </span>
+              </p>
+              <p class="mt-1 text-sm text-muted">{d.rule}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <table class="hidden w-full text-left text-sm sm:table">
+        <thead class="border-b border-line">
+          <tr>
+            <th class="label px-4 py-3 font-normal">Document</th>
+            <th class="label px-4 py-3 font-normal">Pixels</th>
+            <th class="label px-4 py-3 font-normal">File size</th>
+            <th class="label px-4 py-3 font-normal">Rules</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          {
+            docs.map(([k, d]) => (
+              <tr>
+                <td class="px-4 py-3 font-medium whitespace-nowrap">{DOC_LABEL[k]}</td>
+                <td class="px-4 py-3 font-mono whitespace-nowrap">{d.dims === 'free' ? 'not fixed' : `${d.w} × ${d.h}`}</td>
+                <td class="px-4 py-3 font-mono whitespace-nowrap">
+                  {d.minKb}–{d.maxKb} KB · JPG
+                </td>
+                <td class="px-4 py-3 text-muted">{d.rule}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="border-t border-line px-4 py-3 font-mono text-[11px] text-muted">
+        {exam.cycle} · Source: <a href={exam.source.url} target="_blank" rel="noopener noreferrer" class="underline decoration-line underline-offset-2 hover:text-ink">{exam.source.title}</a> · checked {formatVerified(exam.verified)}
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <ToolApp client:only="react" toolId="exam-photo" preset={exam.id}>
+        <div slot="fallback" class="h-64 animate-pulse rounded-2xl border border-line bg-card"></div>
+      </ToolApp>
+    </div>
+  </section>
+
+  <section class="mx-auto mt-16 grid max-w-7xl gap-12 px-5 lg:grid-cols-2">
+    <div>
+      <h2 class="text-xl font-semibold">Questions</h2>
+      <dl class="mt-4 divide-y divide-line border-y border-line">
+        {
+          faq.map((f) => (
+            <details class="group py-3">
+              <summary class="flex cursor-pointer list-none items-center justify-between font-medium">
+                {f.q}
+                <span class="font-mono text-muted transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-2 text-sm text-muted">{f.a}</p>
+            </details>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h2 class="text-xl font-semibold">Other exams</h2>
+      <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+        {
+          others.map((e) => (
+            <li>
+              <a href={examPagePath(e.id)} class="panel block p-3 transition-colors hover:border-ink">
+                <span class="font-medium">{e.short}</span>
+                <span class="block text-xs text-muted">
+                  Photo {e.docs.photo!.minKb}–{e.docs.photo!.maxKb} KB
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={`/${tool.slug}`} class="panel block p-3 transition-colors hover:border-ink">
+            <span class="font-medium">Any other form</span>
+            <span class="block text-xs text-muted">Custom size and KB range</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</Base>

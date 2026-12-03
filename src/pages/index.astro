@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeDrop from '../components/HomeDrop';
+import { SITE } from '../site';
+import { TOOLS, CATEGORY_LABEL, type Category } from '../tools/registry';
+import { EXAMS } from '../lib/exam';
+
+const categories: Category[] = ['ai', 'image', 'pdf', 'india'];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: Astro.site?.toString(),
+    description: SITE.description,
+  },
+];
+---
+
+<Base title={`${SITE.name} — free private image & PDF tools that run in your browser`} description={SITE.description} jsonLd={jsonLd}>
+  <section class="mx-auto grid max-w-7xl items-start gap-10 px-5 pt-14 pb-10 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div>
+      <p class="label rise">No upload · No sign-up · No limits</p>
+      <h1 class="rise mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-6xl" style="animation-delay:60ms">
+        File tools that never see your files.
+      </h1>
+      <p class="rise mt-5 max-w-md text-lg text-pretty text-muted" style="animation-delay:120ms">
+        Everything runs on your device — even the AI. Drop a file and pick what to do.
+      </p>
+    </div>
+    <div class="rise" style="animation-delay:180ms">
+      <HomeDrop client:load />
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-5">
+    {
+      categories.map((cat) => (
+        <div class="mt-12">
+          <h2 class="label mb-4">{CATEGORY_LABEL[cat]}</h2>
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {TOOLS.filter((t) => t.category === cat).map((t) => (
+              <li>
+                <a href={`/${t.slug}`} class="panel spot group flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-ink hover:shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)] active:translate-y-0 active:scale-[0.99]">
+                  <span class="flex items-center justify-between font-medium">
+                    {t.name}
+                    <span class="font-mono text-muted transition-all group-hover:translate-x-1 group-hover:text-accent">→</span>
+                  </span>
+                  <span class="mt-1.5 text-sm text-muted">{t.summary}</span>
+                  {t.category === 'ai' && <span class="label mt-4 text-accent">Runs on your GPU</span>}
+                  {t.id === 'exam-photo' && <span class="label mt-4 text-accent">{EXAMS.map((e) => e.short).join(' · ')}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="mx-auto mt-20 grid max-w-7xl gap-6 px-5 sm:grid-cols-3">
+    <div>
+      <p class="font-medium">Your files stay put</p>
+      <p class="mt-1 text-sm text-muted">Processing happens in your browser with WebAssembly and WebGPU. The counter in the header shows exactly how many bytes have left this page: zero.</p>
+    </div>
+    <div>
+      <p class="font-medium">Works offline</p>
+      <p class="mt-1 text-sm text-muted">After the first visit, the tools and AI models are cached. Turn off Wi-Fi and keep working.</p>
+    </div>
+    <div>
+      <p class="font-medium">Free, actually</p>
+      <p class="mt-1 text-sm text-muted">No daily caps, no watermarks, no account. Your device does the work, so there's no server bill to pass on.</p>
+    </div>
+  </section>
+</Base>
