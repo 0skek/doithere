@@ -2,14 +2,19 @@
   "name": "doithere",
   "scripts": {
     "dev": "node scripts/copy-pdfjs.mjs && astro dev",
-    "build": "node scripts/copy-pdfjs.mjs && astro build && node scripts/postbuild.mjs",
+    "build": "node scripts/copy-pdfjs.mjs && astro build && node scripts/postbuild.mjs && node scripts/perf-budget.mjs",
     "preview": "astro preview",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "budget": "node scripts/perf-budget.mjs",
+    "verify": "npm run check && npm test && npm run build"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

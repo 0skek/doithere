@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck · unit tests · build + budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # onnxruntime-node downloads a native binary the browser build never uses.
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      # Build also runs postbuild (25 MiB per-file limit) and perf-budget (initial JS per page).
+      - run: npm run build
+        env:
+          SITE_URL: https://doithere.site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  e2e:
+    name: End-to-end (Chromium, production build)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update && sudo apt-get install -y poppler-utils
+          pip install playwright pillow numpy opencv-python-headless pypdf
+          playwright install --with-deps chromium
+      - name: Serve the build
+        run: |
+          npx astro preview --port 4321 &
+          npx --yes wait-on http://127.0.0.1:4321 --timeout 60000
+      # Each suite generates its own fixtures on first run.
+      - run: |
+          for t in e2e e2e_w2 e2e_w3 e2e_w4 e2e_w5 e2e_w6; do
+            echo "::group::$t"
+            python3 tests/$t.py
+            echo "::endgroup::"
+          done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-output
+          path: tests/out

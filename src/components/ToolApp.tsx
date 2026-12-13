@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { toolById, type ToolMeta } from '../tools/registry';
 import { recents, takeFiles } from '../lib/storage';
+import ToolErrorBoundary from './ToolErrorBoundary';
 
 export interface ToolProps {
   tool: ToolMeta;
@@ -10,7 +11,7 @@ export interface ToolProps {
 }
 
 // Each tool is its own chunk: the ASCII page never ships the AI pipeline, and vice versa.
-const COMPONENTS: Record<string, () => Promise<{ default: ComponentType<ToolProps> }>> = {
+export const COMPONENTS: Record<string, () => Promise<{ default: ComponentType<ToolProps> }>> = {
   compress: () => import('./tools/CompressTool'),
   resize: () => import('./tools/ResizeTool'),
   convert: () => import('./tools/ConvertTool'),
@@ -23,6 +24,18 @@ const COMPONENTS: Record<string, () => Promise<{ default: ComponentType<ToolProp
   'pdf-compress': () => import('./tools/PdfCompressTool'),
   'images-to-pdf': () => import('./tools/ImagesToPdfTool'),
   'pdf-to-images': () => import('./tools/PdfToImagesTool'),
+  'pdf-page-numbers': () => import('./tools/PdfPageNumbersTool'),
+  'pdf-watermark': () => import('./tools/PdfWatermarkTool'),
+  crop: () => import('./tools/CropTool'),
+  'qr-code': () => import('./tools/QrCodeTool'),
+  redact: () => import('./tools/RedactTool'),
+  'image-watermark': () => import('./tools/ImageWatermarkTool'),
+  'sign-pdf': () => import('./tools/SignPdfTool'),
+  'pdf-to-text': () => import('./tools/PdfToTextTool'),
+  'passport-sheet': () => import('./tools/PassportSheetTool'),
+  'pdf-form': () => import('./tools/PdfFormTool'),
+  collage: () => import('./tools/CollageTool'),
+  favicon: () => import('./tools/FaviconTool'),
   'exam-photo': () => import('./tools/ExamPhotoTool'),
   'photo-sign-merge': () => import('./tools/MergeTool'),
   'doc-scan': () => import('./tools/ScanTool'),
@@ -49,8 +62,10 @@ export default function ToolApp({ toolId, preset }: { toolId: string; preset?: s
   const fallback = <div className="h-64 animate-pulse rounded-2xl border border-line bg-card" />;
   if (!initial) return fallback;
   return (
-    <Suspense fallback={fallback}>
-      <Tool tool={tool} initialFiles={initial} preset={preset} />
-    </Suspense>
+    <ToolErrorBoundary toolName={tool.name}>
+      <Suspense fallback={fallback}>
+        <Tool tool={tool} initialFiles={initial} preset={preset} />
+      </Suspense>
+    </ToolErrorBoundary>
   );
 }

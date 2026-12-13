@@ -5,6 +5,7 @@ import { downloadBlob } from '../../lib/files';
 import { local } from '../../lib/storage';
 import { inrShort } from '../../lib/inr';
 import { A4, loadPdfLib } from '../../lib/pdf';
+import { drawQr, qrSvg } from '../../lib/qr';
 
 interface Form {
   vpa: string;
@@ -26,38 +27,6 @@ export function upiUri(f: Form) {
   parts.push('cu=INR');
   if (f.note.trim()) parts.push(`tn=${enc(f.note)}`);
   return `upi://pay?${parts.join('&')}`;
-}
-
-/** QR modules → crisp SVG path (one rect per dark run per row). */
-function qrSvg(data: boolean[][], quiet = 4, fg = '#000', bg = '#fff') {
-  const n = data.length;
-  const size = n + quiet * 2;
-  let d = '';
-  data.forEach((row, y) => {
-    let x = 0;
-    while (x < n) {
-      if (!row[x]) {
-        x++;
-        continue;
-      }
-      const s = x;
-      while (x < n && row[x]) x++;
-      d += `M${s + quiet} ${y + quiet}h${x - s}v1h${s - x}z`;
-    }
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`;
-}
-
-function drawQr(ctx: CanvasRenderingContext2D, data: boolean[][], x: number, y: number, size: number) {
-  const n = data.length;
-  const m = size / n;
-  ctx.fillStyle = '#000';
-  data.forEach((row, r) =>
-    row.forEach((on, c) => {
-      // Snap to whole pixels so neighbouring modules don't leave hairline gaps.
-      if (on) ctx.fillRect(Math.floor(x + c * m), Math.floor(y + r * m), Math.ceil(m), Math.ceil(m));
-    }),
-  );
 }
 
 const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif';

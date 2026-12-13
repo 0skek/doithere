@@ -38,6 +38,17 @@ export default function DropZone({ accept, multiple, onFiles, compact, sample }:
     [accept, multiple, onFiles],
   );
 
+  // The input is in the server-rendered HTML, so on a slow phone a file can be picked
+  // before this component hydrates and its onChange exists. Take that file now.
+  useEffect(() => {
+    const el = input.current;
+    if (el?.files?.length) {
+      take(el.files);
+      el.value = '';
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Paste anywhere on the page (Ctrl/Cmd+V a screenshot).
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
