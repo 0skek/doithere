@@ -5,7 +5,7 @@ import BeforeAfter from '../BeforeAfter';
 import MaskEditor from '../MaskEditor';
 import type { ToolProps } from '../ToolApp';
 import { Segmented } from '../controls';
-import type { Backend, BgWorkerApi, LoadProgress, Quality } from '../../workers/bg.worker';
+import type { Backend, BgWorkerApi, LoadProgress, Quality } from '../../workers/bgRemove.worker';
 import { assertSize, decodeToImageData } from '../../lib/decode';
 import { baseName, downloadBlob, formatBytes } from '../../lib/files';
 
@@ -14,18 +14,32 @@ type BgMode = 'transparent' | 'white' | 'color';
 
 let worker: Worker | null = null;
 let remote: Comlink.Remote<BgWorkerApi> | null = null;
+/** Rejects if the worker script can't start (blocked by headers, CSP, network). Comlink calls would otherwise wait forever. */
+let workerFailed: Promise<never> | null = null;
+const WORKER_START = 'worker-start';
 const getWorker = () => {
   if (!remote) {
-    worker = new Worker(new URL('../../workers/bg.worker.ts', import.meta.url), { type: 'module' });
-    remote = Comlink.wrap<BgWorkerApi>(worker);
+    const w = new Worker(new URL('../../workers/bgRemove.worker.ts', import.meta.url), { type: 'module' });
+    workerFailed = new Promise<never>((_, reject) =>
+      w.addEventListener('error', (e) => {
+        console.error('[DoItHere] background-removal worker failed', e.message || e);
+        reject(new Error(WORKER_START));
+      }),
+    );
+    workerFailed.catch(() => {}); // only observed while a call is in flight
+    worker = w;
+    remote = Comlink.wrap<BgWorkerApi>(w);
   }
   return remote;
 };
+/** Race a worker call against the worker failing to start or crashing. */
+const guard = <T,>(p: Promise<T>) => Promise.race([p, workerFailed!]);
 /** After an out-of-memory error the WASM heap can't be trusted: start a fresh worker. */
 const resetWorker = () => {
   worker?.terminate();
   worker = null;
   remote = null;
+  workerFailed = null;
 };
 
 const QUALITY_KEY = 'dih:bg-quality';
@@ -119,7 +133,7 @@ export default function BgRemoveTool({ tool, initialFiles }: ToolProps) {
       setPhase('loading-model');
       setProgress(null);
       const w = getWorker();
-      const b = await w.load(q, Comlink.proxy((p: LoadProgress) => id === runId.current && setProgress(p)));
+      const b = await guard(w.load(q, Comlink.proxy((p: LoadProgress) => id === runId.current && setProgress(p))));
       if (id !== runId.current) return null;
       setBackend(b);
       stage = 'inference';
@@ -128,7 +142,7 @@ export default function BgRemoveTool({ tool, initialFiles }: ToolProps) {
       assertSize(full.width, full.height);
       const img = downscale(full);
       const t0 = performance.now();
-      const out = await w.remove(Comlink.transfer(img, [img.data.buffer]));
+      const out = await guard(w.remove(Comlink.transfer(img, [img.data.buffer])));
       return { out, ms: performance.now() - t0 };
     };
 
@@ -143,7 +157,8 @@ export default function BgRemoveTool({ tool, initialFiles }: ToolProps) {
           r = await attemptRun(quality);
         } catch (e) {
           // Best model too heavy for this device (usually out of memory): retry once with Light.
-          if (quality !== 'best' || id !== runId.current) throw e;
+          // A worker that can't start won't start for Light either.
+          if (quality !== 'best' || id !== runId.current || (e as Error).message === WORKER_START) throw e;
           console.warn('Best model failed, falling back to Light', e);
           resetWorker();
           setFellBack(true);
@@ -158,7 +173,9 @@ export default function BgRemoveTool({ tool, initialFiles }: ToolProps) {
         resetWorker();
         const msg = (e as Error).message || '';
         setError(
-          stage === 'model'
+          msg === WORKER_START
+            ? "The AI engine couldn't start in this browser. Reload the page; if it keeps happening, try an up-to-date Chrome, Edge or Firefox."
+            : stage === 'model'
             ? "Couldn't download the AI model. Check your connection (or any content blocker) and try again."
             : msg || 'Background removal failed.',
         );

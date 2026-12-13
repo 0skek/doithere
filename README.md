@@ -97,7 +97,7 @@ Everything is self-hosted except the background remover, which fetches:
 - the MODNet model from `huggingface.co`, and
 - the ONNX Runtime WASM from `cdn.jsdelivr.net` (transformers.js default, version-pinned).
 
-Both are downloads (no user data is sent) and are cached after first use. To self-host the models, mirror `studioludens/birefnet-lite-512` and `Xenova/modnet` (at the revisions pinned in `src/workers/bg.worker.ts`) to R2 and set `PUBLIC_MODEL_HOST`. Mirroring the BiRefNet export matters: it lives in an individual's repo.
+Both are downloads (no user data is sent) and are cached after first use. To self-host the models, mirror `studioludens/birefnet-lite-512` and `Xenova/modnet` (at the revisions pinned in `src/workers/bgRemove.worker.ts`) to R2 and set `PUBLIC_MODEL_HOST`. Mirroring the BiRefNet export matters: it lives in an individual's repo.
 
 ## Tests
 

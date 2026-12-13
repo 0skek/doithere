@@ -23,7 +23,7 @@ DoItHere is ~30 file tools (image, PDF, AI, India-specific forms) that run **ent
  │       ▼                                                                           │
  │  Worker pool (ADR-0004) ── image.worker: MozJPEG/WebP/AVIF/OxiPNG WASM,           │
  │                              lazy per codec, binary-search to a KB target         │
- │                         └─ bg.worker: transformers.js, WebGPU → WASM fallback,    │
+ │                         └─ bgRemove.worker: transformers.js, WebGPU → WASM        │
  │                              model chosen by device memory, OOM fallback          │
  │  pdf.js worker (rendering)                                                        │
  │                                                                                   │

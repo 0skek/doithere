@@ -12,5 +12,11 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
 
+# Workers started by an isolated page must carry a matching COEP header, or
+# Chrome blocks them (net::ERR_BLOCKED_BY_RESPONSE) and the AI model never loads.
+# Browsers ignore COEP on ordinary scripts, so this only affects worker scripts;
+# on non-isolated pages a stricter worker is allowed and changes nothing.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Resource-Policy: same-origin
