@@ -41,7 +41,7 @@ export const examPagePath = (id: string) => `/${id}-photo-resize`;
 
 /**
  * Portals disagree on whether 1 KB is 1000 or 1024 bytes. Aim for the range
- * that satisfies both: at least min×1024 and at most max×1000 bytes.
+ * that satisfies both: at least minx1024 and at most maxx1000 bytes.
  */
 export function byteWindow(minKb: number, maxKb: number) {
   const max = maxKb * 1000;

@@ -1,5 +1,5 @@
-"""End-to-end checks for the Wave 2 (India) tools, against the production build.
-Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_w2.py
+"""End-to-end checks for the India form tools, against the production build.
+Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_india.py
 """
 import os, re, subprocess, sys, zipfile
 from PIL import Image
@@ -10,7 +10,7 @@ HERE = os.path.dirname(__file__)
 FX = os.path.join(HERE, "fixtures")
 if not os.path.exists(os.path.join(FX, "document.jpg")):
     sys.path.insert(0, HERE)
-    import make_fixtures_w2  # noqa: F401
+    import make_fixtures_india  # noqa: F401
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 results, errors = [], []
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(f"pageerror {page.url}: {e}"))
     page.on("console", lambda m: m.type == "error" and errors.append(f"console {page.url}: {m.text[:200]}"))
 
-    # --- Exam resizer: IBPS PO static page + photo ---
+    # Exam resizer: IBPS PO static page + photo
     page.goto(BASE + "/ibps-po-photo-resize")
     table = page.locator("table").inner_text()
     check("IBPS page: static spec table", "200 × 230" in table and "20–50 KB" in table and "140 × 60" in table, table.replace("\n", " | ")[:120])
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     check("light background passes", page.get_by_text("Light background").is_visible())
     page.screenshot(path=os.path.join(OUT, "exam-photo.png"), full_page=True)
 
-    # --- Signature: tiny plain image → padded up to the 10 KB minimum ---
+    # Signature: tiny plain image -> padded up to the 10 KB minimum
     page.get_by_role("radio", name="Signature").click()
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "signature.png"))
     btn = page.get_by_role("button", name="Download signature")
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button", name="Download photo")).to_be_enabled(timeout=30000)
     check("switching document keeps each picture", True)
 
-    # --- JEE Main: free dims, 10–200 KB ---
+    # JEE Main: free dims, 10-200 KB
     page.goto(BASE + "/jee-main-photo-resize")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "portrait.jpg"))
     btn = page.get_by_role("button", name="Download photo")
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     size = os.path.getsize(f)
     check("JEE photo 350×450 within 10–200 KB", Image.open(f).size == (350, 450) and 10 * 1024 <= size <= 200 * 1000, f"{size} bytes")
 
-    # --- Custom size ---
+    # Custom size
     page.goto(BASE + "/exam-photo-signature-resizer")
     page.get_by_label("Exam or form").select_option("custom")
     page.get_by_label("Width px").fill("300")
@@ -103,7 +103,7 @@ with sync_playwright() as p:
     size = os.path.getsize(f)
     check("custom 300×400, 15–40 KB", Image.open(f).size == (300, 400) and 15 * 1024 <= size <= 40 * 1000, f"{size} bytes")
 
-    # --- Merge ---
+    # Merge
     page.goto(BASE + "/merge-photo-signature")
     page.locator("input[type=file]").first.set_input_files([os.path.join(FX, "portrait.jpg"), os.path.join(FX, "signature.png")])
     page.get_by_label("Name and date under the photo").check()
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     check("merge: 350 px wide JPG ≤ 100 KB", im.width == 350 and im.format == "JPEG" and os.path.getsize(f) <= 100_000, f"{im.size} {os.path.getsize(f)} bytes")
     page.screenshot(path=os.path.join(OUT, "merge.png"), full_page=True)
 
-    # --- Scanner: auto-detect + flatten + PDF under a limit ---
+    # Scanner: auto-detect + flatten + PDF under a limit
     page.goto(BASE + "/document-scanner")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "document.jpg"))
     expect(page.get_by_alt_text("Flattened page preview")).to_be_visible(timeout=30000)
@@ -125,7 +125,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name=re.compile("Download JPG")))
     im = Image.open(f).convert("L")
     w, h = im.size
-    # Page area only → bright overall and portrait ~A4. The dark table would pull the mean down.
+    # Page area only -> bright overall and portrait ~A4. The dark table would pull the mean down.
     edge = [im.getpixel((x, y)) for x, y in [(5, h // 2), (w - 6, h // 2), (w // 2, 5), (w // 2, h - 6)]]
     check("scan: portrait, A4-ish ratio", h > w and abs(h / w - 1.414) < 0.08, f"{w}×{h}")
     check("scan: page edges are paper, not table", min(edge) > 180, f"edge lumas {edge}")
@@ -138,7 +138,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name=re.compile("Download PDF")), timeout=120000)
     check("scan: 2-page PDF under 150 KB", pdf_pages(f) == 2 and os.path.getsize(f) <= 150_000, f"{pdf_pages(f)} pages, {os.path.getsize(f)} bytes")
 
-    # --- UPI QR ---
+    # UPI QR
     page.goto(BASE + "/upi-qr-code-generator")
     page.get_by_label("UPI ID").fill("sharmastore@okicici")
     page.get_by_label("Name on the account").fill("Sharma General Store")
@@ -154,7 +154,7 @@ with sync_playwright() as p:
     page.get_by_label("Name on the account").click()
     check("UPI rejects a bad ID", page.get_by_text("doesn’t look like a UPI ID").is_visible())
 
-    # --- GST invoice ---
+    # GST invoice
     page.goto(BASE + "/gst-invoice-generator")
     page.get_by_label("Business name").fill("Sharma Traders")
     page.get_by_label("GSTIN", exact=True).fill("27AAPFU0939F1ZV")
@@ -183,7 +183,7 @@ with sync_playwright() as p:
         saved = False
     check("GST profile saved locally (survives reload)", saved and page.get_by_label("Invoice no.").input_value() == "INV-2", page.get_by_label("Invoice no.").input_value())
 
-    # --- Rent receipts ---
+    # Rent receipts
     page.goto(BASE + "/rent-receipt-generator")
     page.get_by_label("Tenant name (you)").fill("Asha Verma")
     page.get_by_label("Monthly rent (₹)").fill("15000")
@@ -199,7 +199,7 @@ with sync_playwright() as p:
     check("rent: 12 receipts on 4 pages", pdf_pages(f) == 4 and t.count("RENT RECEIPT") == 12, f"{pdf_pages(f)} pages, {t.count('RENT RECEIPT')} receipts")
     check("rent: amount in words + PAN + stamp box", "Rupees Fifteen Thousand Only" in t and "ABCDE1234F" in t and "Revenue" in t)
 
-    # --- Home lists the new section; palette finds exam tool ---
+    # Home lists the India section; palette finds the exam tool
     page.goto(BASE + "/")
     check("home shows India section", page.get_by_text("Forms & exams — India").is_visible())
     page.wait_for_function("!document.querySelector('astro-island[ssr]')")
@@ -208,7 +208,7 @@ with sync_playwright() as p:
     first = page.locator("#palette-list li").first.inner_text()
     check("palette: 'signature 10kb' → exam resizer", "Exam photo" in first, first.split("\n")[0])
 
-    # --- Mobile ---
+    # Mobile
     m = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2)
     mp = m.new_page()
     for path in ["/ibps-po-photo-resize", "/gst-invoice-generator", "/document-scanner", "/upi-qr-code-generator", "/rent-receipt-generator", "/merge-photo-signature"]:

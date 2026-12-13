@@ -151,7 +151,7 @@ export default function CollageTool({ tool, initialFiles }: ToolProps) {
           <SortList
             items={pics}
             onChange={(next) => {
-              // Rows removed by the list's × button free their thumbnails.
+              // Rows removed by the list's x button free their thumbnails.
               pics.filter((p) => !next.includes(p)).forEach((p) => URL.revokeObjectURL(p.thumb));
               setPics(next);
             }}

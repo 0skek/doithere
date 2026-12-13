@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 /**
  * Counts bytes the page sends in request bodies (fetch, XHR, sendBeacon).
- * Downloads — the page, codecs, AI models — have no body and don't count.
- * This is the "prove it, don't claim it" privacy indicator.
+ * Downloads - the page, codecs, AI models - have no body and don't count.
+ * Shown in the header so anyone can check the no-upload claim for themselves.
  */
 let sent = 0;
 const listeners = new Set<(n: number) => void>();

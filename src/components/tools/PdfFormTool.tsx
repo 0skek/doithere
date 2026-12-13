@@ -20,12 +20,12 @@ interface Field {
   readOnly: boolean;
 }
 
-/** "applicant.full_name[0]" → "Full name" */
+/** "applicant.full_name[0]" -> "Full name" */
 export function humanize(name: string) {
   const last = name.split('.').pop()!.replace(/\[\d+\]/g, '');
   const words = last
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/[_\-]+/g, ' ')
+    .replace(/[_-]+/g, ' ')
     .trim()
     .toLowerCase();
   return words ? words[0].toUpperCase() + words.slice(1) : name;
@@ -135,13 +135,19 @@ export default function PdfFormTool({ tool, initialFiles }: ToolProps) {
         if (f.readOnly) continue;
         const v = values[f.name];
         const field = form.getField(f.name);
-        if (field instanceof lib.PDFTextField)
+        if (field instanceof lib.PDFTextField) {
           // winAnsi flattens line breaks, so clean each line of a multi-line box on its own.
           field.setText(String(v ?? '').split(/\r?\n/).map(winAnsi).join(f.multiline ? '\n' : ' ') || undefined);
-        else if (field instanceof lib.PDFCheckBox) v ? field.check() : field.uncheck();
-        else if (field instanceof lib.PDFDropdown) v ? field.select(String(v)) : field.clear();
-        else if (field instanceof lib.PDFRadioGroup) v ? field.select(String(v)) : field.clear();
-        else if (field instanceof lib.PDFOptionList) (v as string[]).length ? field.select(v as string[]) : field.clear();
+        } else if (field instanceof lib.PDFCheckBox) {
+          if (v) field.check();
+          else field.uncheck();
+        } else if (field instanceof lib.PDFDropdown || field instanceof lib.PDFRadioGroup) {
+          if (v) field.select(String(v));
+          else field.clear();
+        } else if (field instanceof lib.PDFOptionList) {
+          if ((v as string[]).length) field.select(v as string[]);
+          else field.clear();
+        }
       }
       // XFA forms keep a second copy of the form that some readers show instead; drop it so the filled one wins.
       if (form.hasXFA()) form.deleteXFA();

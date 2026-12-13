@@ -56,7 +56,6 @@ export default function CommandPalette({ tools }: { tools: Item[] }) {
     setQ('');
     setSel(0);
     inputRef.current?.focus();
-    // Click or tap outside closes the dropdown.
     const onDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -99,8 +98,14 @@ export default function CommandPalette({ tools }: { tools: Item[] }) {
             setSel(0);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') (e.preventDefault(), setSel((s) => Math.min(results.length - 1, s + 1)));
-            if (e.key === 'ArrowUp') (e.preventDefault(), setSel((s) => Math.max(0, s - 1)));
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setSel((s) => Math.min(results.length - 1, s + 1));
+            }
+            if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSel((s) => Math.max(0, s - 1));
+            }
             if (e.key === 'Enter') go(results[sel]);
           }}
           placeholder="What do you need? e.g. “heic to jpg”, “50kb”"

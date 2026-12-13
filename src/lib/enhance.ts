@@ -50,7 +50,7 @@ export function greyscale(img: ImageData) {
 /**
  * Black & white with a local (adaptive) threshold, so shadows and uneven
  * lighting across a phone photo don't turn whole regions black.
- * Pixel is ink when darker than (local mean × (1 − k)); local mean via an integral image.
+ * Pixel is ink when darker than (local mean x (1 − k)); local mean via an integral image.
  */
 export function blackAndWhite(img: ImageData, k = 0.12) {
   const { width: w, height: h, data: d } = img;
@@ -112,12 +112,12 @@ export function backgroundCheck(img: ImageData): { light: boolean; neutral: bool
 let pica: Pica | null = null;
 
 /**
- * Crop a source rect out of an image and resample it to exactly ow×oh with
+ * Crop a source rect out of an image and resample it to exactly owxoh with
  * Lanczos (sharp at small exam sizes). Transparent pixels become white,
  * because every form format here is JPEG.
  */
 export async function cropResize(src: CanvasImageSource, rect: { x: number; y: number; w: number; h: number }, ow: number, oh: number): Promise<ImageData> {
-  // No need to copy a 48 MP crop at full size for a 200 px output: 4× the output is plenty for Lanczos.
+  // No need to copy a 48 MP crop at full size for a 200 px output: 4x the output is plenty for Lanczos.
   const f = Math.min(1, (ow * 4) / rect.w, (oh * 4) / rect.h);
   const sw = Math.max(1, Math.round(rect.w * f));
   const sh = Math.max(1, Math.round(rect.h * f));

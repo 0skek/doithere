@@ -1,8 +1,6 @@
 /**
- * A demo photo drawn on a canvas, so people can try a tool before they have a
- * file to hand. Nothing is fetched: the image is made on this device.
- * It's a deliberately "photo-like" PNG (gradients + grain), so compression
- * and conversion show realistic savings.
+ * Demo photo for the "try a sample" button, drawn locally. Gradients and grain
+ * make it compress like a real photo, so the savings shown are realistic.
  */
 export async function makeSampleImage(): Promise<File> {
   const W = 1600;
@@ -12,7 +10,6 @@ export async function makeSampleImage(): Promise<File> {
   c.height = H;
   const g = c.getContext('2d')!;
 
-  // Sky
   const sky = g.createLinearGradient(0, 0, 0, H * 0.7);
   sky.addColorStop(0, '#1d2b64');
   sky.addColorStop(0.55, '#f8786b');
@@ -20,7 +17,6 @@ export async function makeSampleImage(): Promise<File> {
   g.fillStyle = sky;
   g.fillRect(0, 0, W, H);
 
-  // Sun
   const sun = g.createRadialGradient(W * 0.68, H * 0.52, 10, W * 0.68, H * 0.52, 260);
   sun.addColorStop(0, 'rgba(255,246,214,1)');
   sun.addColorStop(0.25, 'rgba(255,214,150,0.9)');
@@ -28,7 +24,6 @@ export async function makeSampleImage(): Promise<File> {
   g.fillStyle = sun;
   g.fillRect(0, 0, W, H);
 
-  // Mountain ridges, back to front
   const ridges: [string, number, number, number][] = [
     ['#7b4a7a', 0.56, 90, 0.004],
     ['#4b2f5c', 0.64, 70, 0.007],
@@ -48,7 +43,6 @@ export async function makeSampleImage(): Promise<File> {
     g.fill();
   });
 
-  // Film grain — makes it compress like a real photo, not flat art.
   const img = g.getImageData(0, 0, W, H);
   const d = img.data;
   let seed = 7;

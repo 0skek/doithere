@@ -44,7 +44,10 @@ export const COMPONENTS: Record<string, () => Promise<{ default: ComponentType<T
   'rent-receipt': () => import('./tools/RentReceiptTool'),
 };
 
-const lazyCache: Record<string, ComponentType<ToolProps>> = {};
+// lazy() only fetches on first render, so wrapping every tool up front costs nothing.
+const LAZY: Record<string, ComponentType<ToolProps>> = Object.fromEntries(
+  Object.entries(COMPONENTS).map(([id, load]) => [id, lazy(load)]),
+);
 
 export default function ToolApp({ toolId, preset }: { toolId: string; preset?: string }) {
   const tool = toolById(toolId)!;
@@ -55,9 +58,8 @@ export default function ToolApp({ toolId, preset }: { toolId: string; preset?: s
     takeFiles().then(setInitial);
   }, [toolId]);
 
-  if (!COMPONENTS[toolId]) return <p className="text-bad">Unknown tool.</p>;
-  lazyCache[toolId] ??= lazy(COMPONENTS[toolId]);
-  const Tool = lazyCache[toolId];
+  const Tool = LAZY[toolId];
+  if (!Tool) return <p className="text-bad">Unknown tool.</p>;
 
   const fallback = <div className="h-64 animate-pulse rounded-2xl border border-line bg-card" />;
   if (!initial) return fallback;

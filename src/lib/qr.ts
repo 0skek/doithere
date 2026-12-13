@@ -1,6 +1,6 @@
 /** QR drawing shared by the UPI and general QR tools. Encoding comes from uqr. */
 
-/** QR modules → crisp SVG path (one rect per dark run per row). */
+/** QR modules -> crisp SVG path (one rect per dark run per row). */
 export function qrSvg(data: boolean[][], quiet = 4, fg = '#000', bg = '#fff') {
   const n = data.length;
   const size = n + quiet * 2;

@@ -138,7 +138,6 @@ export default function PdfCompressTool({ tool, initialFiles }: ToolProps) {
     }
   };
 
-  // Settings changed → the shown result is stale.
   useEffect(() => setResult(null), [mode, level, colour, limit, limitKb]);
 
   const smaller = result && file && result.blob.size < file.size;

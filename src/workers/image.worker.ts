@@ -93,7 +93,7 @@ const api = {
   /**
    * JPEG that lands inside [minBytes, maxBytes] at a fixed pixel size (exam
    * forms): highest quality under the max; if even quality 100 is under the
-   * min, pad with blank comment bytes. Never rescales — dimensions are part of the spec.
+   * min, pad with blank comment bytes. Never rescales - dimensions are part of the spec.
    */
   async encodeInRange(img: ImageData, minBytes: number, maxBytes: number): Promise<RangeResult> {
     let lo = 10;

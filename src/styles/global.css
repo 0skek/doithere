@@ -94,7 +94,6 @@ body {
   outline-offset: 2px;
 }
 
-/* Small shared primitives; everything else is utilities. */
 @layer components {
   .label {
     @apply font-mono text-[11px] font-normal uppercase tracking-[0.12em] text-muted;
@@ -133,7 +132,7 @@ body {
 }
 .rise { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-/* --- Interaction polish. Pure CSS, never gates a task; reduced-motion collapses all of it. --- */
+/* Interaction polish. Pure CSS, never gates a task; reduced-motion collapses all of it. */
 
 @keyframes pop {
   0% { opacity: 0; transform: scale(0.85); }
@@ -184,7 +183,6 @@ body {
   animation: burst 0.8s cubic-bezier(0.1, 0.6, 0.3, 1) both;
 }
 
-/* Hint that the before/after handle can be dragged. */
 /* Uses transform only: Tailwind v4 centres the handle with the separate `translate` property. */
 @keyframes nudge {
   0%, 100% { transform: none; }

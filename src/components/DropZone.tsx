@@ -49,7 +49,6 @@ export default function DropZone({ accept, multiple, onFiles, compact, sample }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Paste anywhere on the page (Ctrl/Cmd+V a screenshot).
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const target = e.target as HTMLElement | null;

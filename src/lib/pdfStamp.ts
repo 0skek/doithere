@@ -21,7 +21,7 @@ export function visualSize(page: PDFPage) {
   return rotationOf(page) % 180 ? { w: b.height, h: b.width } : { w: b.width, h: b.height };
 }
 
-/** Shown-page point → the page's own user-space point. */
+/** Shown-page point -> the page's own user-space point. */
 function toPage(page: PDFPage, u: number, v: number): [number, number] {
   const { x: bx, y: by, width: W, height: H } = page.getCropBox();
   switch (rotationOf(page)) {

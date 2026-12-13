@@ -163,7 +163,6 @@ export default function ResizeTool({ tool, initialFiles }: ToolProps) {
             <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Preset">
               {Object.entries(PRESETS).map(([k, p]) => {
                 const on = s.preset === k;
-                // Shape preview drawn at the preset's real aspect ratio, fitted to a 28×28 box.
                 const r = p.w / p.h;
                 const bw = r >= 1 ? 28 : 28 * r;
                 const bh = r >= 1 ? 28 / r : 28;

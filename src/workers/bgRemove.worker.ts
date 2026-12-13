@@ -19,10 +19,10 @@ export interface LoadProgress {
 }
 
 /**
- * best  — BiRefNet-lite re-exported at 512×512 (MIT). General-purpose: people,
+ * best  - BiRefNet-lite re-exported at 512x512 (MIT). General-purpose: people,
  *         animals, products, blurry photos. Chosen over the official 1024 export,
  *         which runs out of WASM memory in browsers (std::bad_alloc, tested).
- * light — MODNet (Apache-2.0). Portrait matting only: fails on animals/objects
+ * light - MODNet (Apache-2.0). Portrait matting only: fails on animals/objects
  *         and erases blurry subjects, but small. The 8-bit build was tested and
  *         leaves smears, so CPU gets fp32.
  * Revisions are pinned: the best model lives in an individual's repo.
@@ -53,7 +53,7 @@ async function create(quality: Quality, device: Backend, progress_callback: (e: 
 const api = {
   async load(quality: Quality, onProgress: (p: LoadProgress) => void): Promise<Backend> {
     if (segmenter && loaded?.quality === quality) return loaded.backend;
-    // Switching models: free the old session first — two at once can exhaust memory on phones.
+    // Switching models: free the old session first - two at once can exhaust memory on phones.
     await segmenter?.dispose?.().catch(() => {});
     segmenter = null;
     loaded = null;

@@ -1,4 +1,4 @@
-/** Indian-number helpers: 1,23,45,678.00 and "Rupees One Crore Twenty-Three Lakh …". */
+/** Indian-number helpers: 1,23,45,678.00 and "Rupees One Crore Twenty-Three Lakh ...". */
 
 const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -49,5 +49,5 @@ export const inr = (n: number) => fmt2.format(n);
 /** 1,23,456 (decimals only when present) */
 export const inrShort = (n: number) => fmt0.format(n);
 
-/** Round to paise, avoiding 1.005 → 1.00 float surprises. */
+/** Round to paise, avoiding 1.005 -> 1.00 float surprises. */
 export const paise = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

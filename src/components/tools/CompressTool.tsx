@@ -25,7 +25,7 @@ async function process(job: Job, s: Settings): Promise<Partial<Job>> {
   const img = await decodeToImageData(job.file);
   assertSize(img.width, img.height);
   const { width, height } = img;
-  // GIF/BMP/HEIC have no sensible "same format" output: GIF → PNG (often flat art), the rest → JPG.
+  // GIF/BMP/HEIC have no sensible "same format" output: GIF -> PNG (often flat art), the rest -> JPG.
   const format: OutFormat = s.format !== 'auto' ? s.format : job.file.type === 'image/gif' ? 'png' : formatFromMime(job.file.type);
   const outName = withExt(job.file.name, FORMAT_EXT[format], '-compressed');
 
@@ -40,7 +40,7 @@ async function process(job: Job, s: Settings): Promise<Partial<Job>> {
 
   const buf = await encodeImage(img, format, s.quality);
   const out = new Blob([buf], { type: FORMAT_MIME[format] });
-  // Never hand back a bigger file in the same format — the original was already well compressed.
+  // Never hand back a bigger file in the same format - the original was already well compressed.
   if (out.size >= job.file.size && job.file.type === FORMAT_MIME[format]) {
     return { out: job.file, outName: job.file.name, note: 'already optimal — kept original' };
   }

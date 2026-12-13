@@ -1,4 +1,4 @@
-"""Wave 4 fixtures: a 3-page PDF whose page 2 carries /Rotate 90 and page 3 is
+"""Editing fixtures: a 3-page PDF whose page 2 carries /Rotate 90 and page 3 is
 landscape, and a 400×300 PNG with one colour per quadrant (for crop/turn/flip)."""
 import os
 from PIL import Image
@@ -36,4 +36,4 @@ im = Image.new("RGB", (400, 300))
 for (x, y), c in {(0, 0): (220, 30, 30), (1, 0): (30, 180, 60), (0, 1): (30, 60, 220), (1, 1): (240, 200, 20)}.items():
     im.paste(c, (x * 200, y * 150, x * 200 + 200, y * 150 + 150))
 im.save(os.path.join(FX, "quad.png"))
-print("wave 4 fixtures written")
+print("editing fixtures written")

@@ -33,7 +33,7 @@ const FONT = '"Bricolage Grotesque Variable", system-ui, sans-serif';
 
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 
-/** Largest font size (≤ size) at which `s` fits in `max` px. */
+/** Largest font size (<= size) at which `s` fits in `max` px. */
 function fitText(ctx: CanvasRenderingContext2D, s: string, max: number, weight: number, size: number, family = FONT) {
   let px = size;
   do {
@@ -54,7 +54,6 @@ async function standee(f: Form, data: boolean[][]): Promise<HTMLCanvasElement> {
   g.fillStyle = '#fff';
   g.fillRect(0, 0, W, H);
 
-  // Header band
   g.fillStyle = '#16150f';
   g.fillRect(0, 0, W, 430);
   g.fillStyle = '#fff';
@@ -66,12 +65,10 @@ async function standee(f: Form, data: boolean[][]): Promise<HTMLCanvasElement> {
   g.fillStyle = '#d9d6cb';
   g.fillText('with any UPI app', W / 2, 330);
 
-  // Payee
   g.fillStyle = '#16150f';
   fitText(g, f.name.trim(), W - 220, 700, 96);
   g.fillText(f.name.trim(), W / 2, 590);
 
-  // QR with quiet zone on a bordered card
   const qs = 1180;
   const qx = (W - qs) / 2;
   const qy = 680;
@@ -82,7 +79,6 @@ async function standee(f: Form, data: boolean[][]): Promise<HTMLCanvasElement> {
   g.stroke();
   drawQr(g, data, qx, qy, qs);
 
-  // UPI ID + amount
   let y = qy + qs + 190;
   g.fillStyle = '#16150f';
   fitText(g, f.vpa.trim(), W - 220, 500, 54, MONO);

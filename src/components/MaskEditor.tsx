@@ -45,7 +45,6 @@ export default function MaskEditor({ source, backdrop, onChange }: Props) {
 
   const activeTool: Tool = spaceHeld ? 'move' : tool;
 
-  // Set up buffers whenever the AI result changes.
   useEffect(() => {
     const d = new ImageData(new Uint8ClampedArray(source.data), W, H);
     display.current = d;
@@ -100,7 +99,7 @@ export default function MaskEditor({ source, backdrop, onChange }: Props) {
     applyAll(orig);
   };
 
-  /** Screen point → image pixel, plus the brush radius in image pixels. */
+  /** Screen point -> image pixel, plus the brush radius in image pixels. */
   const toImage = (clientX: number, clientY: number) => {
     const r = canvas.current!.getBoundingClientRect();
     const k = W / r.width;
@@ -185,7 +184,8 @@ export default function MaskEditor({ source, backdrop, onChange }: Props) {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        e.shiftKey ? doRedo() : doUndo();
+        if (e.shiftKey) doRedo();
+        else doUndo();
       } else if (mod && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         doRedo();

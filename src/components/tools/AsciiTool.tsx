@@ -6,7 +6,7 @@ import { Segmented, Slider } from '../controls';
 import { decodeToBitmap } from '../../lib/decode';
 import { baseName, downloadBlob } from '../../lib/files';
 
-// Ramps go dark → light (for light-on-dark output we flip them).
+// Ramps go dark -> light (for light-on-dark output we flip them).
 const CHARSETS: Record<string, { label: string; ramp: string }> = {
   standard: { label: 'Standard', ramp: '@%#*+=-:. ' },
   detailed: { label: 'Detailed', ramp: '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,"^`\'. ' },
@@ -30,7 +30,7 @@ interface Grid {
   colors: Uint8ClampedArray; // rgb per cell
 }
 
-// Monospace cells are ~2× taller than wide; sample rows at half density to keep proportions.
+// Monospace cells are ~2x taller than wide; sample rows at half density to keep proportions.
 const CELL_ASPECT = 0.5;
 
 function buildGrid(bmp: ImageBitmap, s: Settings): Grid {
@@ -43,12 +43,11 @@ function buildGrid(bmp: ImageBitmap, s: Settings): Grid {
   const px = ctx.getImageData(0, 0, cols, rows).data;
 
   let ramp = CHARSETS[s.charset].ramp;
-  // Dark background: bright pixels should get dense glyphs, so flip the ramp.
   if ((s.bg === 'dark') !== s.invert) ramp = [...ramp].reverse().join('');
   const glyphs = [...ramp];
   const k = (259 * (s.contrast + 255)) / (255 * (259 - s.contrast));
 
-  const chars: string[] = new Array(cols * rows);
+  const chars: string[] = Array(cols * rows);
   const colors = new Uint8ClampedArray(cols * rows * 3);
   for (let i = 0; i < cols * rows; i++) {
     const r = px[i * 4];

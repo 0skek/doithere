@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:4321")
 FX = os.path.join(os.path.dirname(__file__), "fixtures")
 if not os.path.exists(os.path.join(FX, "photo.jpg")):
-    import make_fixtures  # noqa: F401  (generates fixtures on first run)
+    import make_fixtures_image  # noqa: F401  (generates fixtures on first run)
 OUT = os.path.join(os.path.dirname(__file__), "out")
 sys.path.insert(0, os.path.dirname(__file__))
 os.makedirs(OUT, exist_ok=True)
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(f"pageerror {page.url}: {e}"))
     page.on("console", lambda m: m.type == "error" and errors.append(f"console {page.url}: {m.text[:200]}"))
 
-    # --- Home: universal drop → suggestions → handoff to tool page ---
+    # Home: universal drop -> suggestions -> handoff to tool page
     page.goto(BASE + "/")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "photo.jpg"))
     expect(page.get_by_text("What do you want to do?")).to_be_visible()
@@ -48,11 +48,11 @@ with sync_playwright() as p:
     check("handoff: file arrives on tool page and compresses", True)
     check("privacy counter shows 0 bytes", page.get_by_text("0 bytes uploaded").is_visible())
 
-    # --- Compress: quality mode output smaller ---
+    # Compress: quality mode output smaller
     f = dl(page, row_dl)
     check("compress (quality 75) smaller than 4.0 MB original", os.path.getsize(f) < 4017019, f"{os.path.getsize(f)} bytes")
 
-    # --- Compress: target 50 KB ---
+    # Compress: target 50 KB
     page.get_by_role("radio", name="Target size").click()
     page.get_by_role("button", name="20 KB").click()
     page.get_by_role("button", name="50 KB").click()
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check("compress target 50 KB is ≤ 51200 bytes", size <= 51200, f"{size} bytes; note: {note}")
     page.screenshot(path=os.path.join(OUT, "compress.png"))
 
-    # --- Compress: batch + ZIP ---
+    # Compress: batch + ZIP
     page.locator("input[type=file]").set_input_files([os.path.join(FX, "rotated.jpg"), os.path.join(FX, "logo.png")])
     expect(page.get_by_role("button", name="Download all (ZIP)")).to_be_enabled(timeout=120000)
     expect(page.get_by_text("Processing…")).to_have_count(0, timeout=120000)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     with zipfile.ZipFile(z) as zf:
         check("batch ZIP contains 3 files", len(zf.namelist()) == 3, ", ".join(zf.namelist()))
 
-    # --- Resize: width 400 keeps aspect ---
+    # Resize: width 400 keeps aspect
     page.goto(BASE + "/resize-image")
     page.get_by_label("Width").fill("400") if page.get_by_label("Width").count() else page.locator("input[type=number]").first.fill("400")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "photo.jpg"))
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name="Download").first)
     check("resize preset Instagram 1:1 → 1080×1080", Image.open(f).size == (1080, 1080), str(Image.open(f).size))
 
-    # --- Convert: PNG with alpha → WebP keeps alpha; → JPG flattens to white ---
+    # Convert: PNG with alpha -> WebP keeps alpha; -> JPG flattens to white
     page.goto(BASE + "/convert-image")
     page.locator("select").select_option("webp")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "logo.png"))
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     px = im.getpixel((0, 0))
     check("convert PNG → JPG flattens transparency to white", min(px) > 245, str(px))
 
-    # --- Metadata: GPS detected, stripped losslessly; rotated handled; PNG text gone ---
+    # Metadata: GPS detected, stripped losslessly; rotated handled; PNG text gone
     page.goto(BASE + "/remove-exif-metadata")
     page.locator("input[type=file]").set_input_files([os.path.join(FX, "photo.jpg"), os.path.join(FX, "rotated.jpg"), os.path.join(FX, "logo.png")])
     expect(page.get_by_role("button", name="Download clean copy")).to_have_count(3, timeout=60000)
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     im = Image.open(f)
     check("clean PNG has no text chunks", not im.text, str(im.text))
 
-    # --- ASCII ---
+    # ASCII
     page.goto(BASE + "/image-to-ascii")
     page.locator("input[type=file]").set_input_files(os.path.join(FX, "photo.jpg"))
     expect(page.locator("canvas")).to_be_visible(timeout=30000)
@@ -134,7 +134,7 @@ with sync_playwright() as p:
     check("ASCII PNG export", Image.open(f).format == "PNG", str(Image.open(f).size))
     page.screenshot(path=os.path.join(OUT, "ascii.png"))
 
-    # --- Background remover: UI path (model CDN is blocked in this sandbox) ---
+    # Background remover: UI path (model CDN is blocked in this sandbox)
     page.goto(BASE + "/remove-background")
     expect(page.get_by_text("Downloads a 94 MB AI model once")).to_be_visible(timeout=10000)
     check("bg page shows model-size note", True)
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     check("bg remover reaches model load (network blocked here)", True, state + ": " + page.locator(".panel").first.inner_text()[:160].replace("\n", " | "))
     page.screenshot(path=os.path.join(OUT, "bg.png"))
 
-    # --- Command palette ---
+    # Command palette
     page.goto(BASE + "/")
     page.wait_for_function("!document.querySelector('astro-island[ssr]')")
     page.keyboard.press("Control+k")
@@ -157,7 +157,7 @@ with sync_playwright() as p:
     page.wait_for_url("**/convert-image")
     check("palette Enter navigates", page.url.endswith("/convert-image"))
 
-    # --- Mobile layout sanity ---
+    # Mobile layout sanity
     m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
     mp = m.new_page()
     mp.goto(BASE + "/compress-image")

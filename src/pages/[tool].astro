@@ -9,7 +9,6 @@ export function getStaticPaths() {
 }
 
 const { tool } = Astro.props as { tool: ToolMeta };
-// Same-category tools first, then the rest.
 const related = [...TOOLS.filter((t) => t.id !== tool.id && t.category === tool.category), ...TOOLS.filter((t) => t.category !== tool.category)].slice(0, 4);
 const title = `${tool.name} — free, private, in your browser | ${SITE.name}`;
 

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 
-/** Drag (or arrow-key) comparison slider. `after` may be transparent — shown over a checkerboard. */
+/** Drag (or arrow-key) comparison slider. `after` may be transparent - shown over a checkerboard. */
 export default function BeforeAfter({
   before,
   after,

@@ -22,7 +22,7 @@ interface Form {
   perPage: '1' | '2' | '3';
 }
 
-// Default to the current financial year (April–March), which is what HRA proofs cover.
+// Default to the current financial year (April-March), which is what HRA proofs cover.
 function fyDefaults() {
   const now = new Date();
   const y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
@@ -80,14 +80,12 @@ async function makePdf(f: Form): Promise<Blob> {
     const pad = 9 * MM;
     page.drawRectangle({ x, y: top - boxH, width: boxW, height: boxH, borderColor: ink, borderWidth: 0.8 });
 
-    // Header
     let y = top - pad - 6;
     text(page, 'RENT RECEIPT', x + pad, y, { font: bold, size: 14, color: ink });
     text(page, `No. ${i + 1}`, x + pad, y - 15, { font: reg, size: 9, color: muted });
     text(page, `Date: ${dmy(receiptDate(m, f.dateRule))}`, x + pad, y, { font: reg, size: 10, color: ink, align: 'right', width: boxW - pad * 2 });
     text(page, monthName(m), x + pad, y - 15, { font: bold, size: 10, color: ink, align: 'right', width: boxW - pad * 2 });
 
-    // Body
     y -= 40;
     const size = per === 3 ? 10 : 11;
     const lines = wrap(body(f, m, rent), reg, size, boxW - pad * 2);

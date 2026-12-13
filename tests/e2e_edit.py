@@ -1,6 +1,6 @@
-"""End-to-end checks for Wave 4 (page numbers, watermark, crop/rotate, QR codes),
+"""End-to-end checks for the editing tools (page numbers, watermark, crop/rotate, QR codes),
 against the production build.
-Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_w4.py
+Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_edit.py
 Needs poppler-utils, and `pip install playwright pillow numpy opencv-python-headless`
 (OpenCV decodes the QR codes to prove they scan). CHROMIUM=/path/to/chrome overrides the browser.
 """
@@ -15,9 +15,9 @@ HERE = os.path.dirname(__file__)
 FX = os.path.join(HERE, "fixtures")
 sys.path.insert(0, HERE)
 if not os.path.exists(os.path.join(FX, "text5.pdf")):
-    import make_fixtures_w3  # noqa: F401
+    import make_fixtures_pdf  # noqa: F401
 if not os.path.exists(os.path.join(FX, "rot3.pdf")):
-    import make_fixtures_w4  # noqa: F401
+    import make_fixtures_edit  # noqa: F401
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 results, errors, foreign = [], [], []
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: m.type == "error" and errors.append(f"console {page.url}: {m.text[:200]}"))
     page.on("request", lambda r: urlparse(r.url).netloc not in (origin, "") and not r.url.startswith(("data:", "blob:")) and foreign.append(r.url))
 
-    # --- Page numbers: skip the cover, "n / total" ---
+    # Page numbers: skip the cover, "n / total"
     page.goto(BASE + "/add-page-numbers-to-pdf")
     page.locator("input[type=file]").set_input_files(TEXT5)
     expect(page.get_by_alt_text(re.compile("Preview of page 1"))).to_be_visible(timeout=60000)
@@ -123,7 +123,7 @@ with sync_playwright() as p:
         check(f"numbers: page {n} ({'rotated' if n == 2 else 'landscape' if n == 3 else 'upright'}) numbered bottom-right, horizontal", ok, str(box))
     check("numbers: rotated page text reads 'Page 2'", "Page 2" in page_text(f, 2))
 
-    # --- Watermark ---
+    # Watermark
     page.goto(BASE + "/watermark-pdf")
     page.locator("input[type=file]").set_input_files(TEXT5)
     expect(page.get_by_alt_text(re.compile("Preview of page 1"))).to_be_visible(timeout=60000)
@@ -162,7 +162,7 @@ with sync_playwright() as p:
     sx, sy = np.subtract(*np.percentile(xs, [98, 2])), np.subtract(*np.percentile(ys, [98, 2]))
     check("watermark: centred and horizontal on a /Rotate 90 page", abs(cx - 0.5) < 0.06 and abs(cy - 0.5) < 0.06 and sx > sy * 2.5, f"centre {cx:.2f},{cy:.2f} span {sx:.0f}x{sy:.0f}")
 
-    # --- Crop, rotate, flip ---
+    # Crop, rotate, flip
     page.goto(BASE + "/crop-image")
     page.locator("input[type=file]").set_input_files(QUAD)
     expect(page.get_by_text("400 × 300 px")).to_be_visible(timeout=30000)
@@ -209,7 +209,7 @@ with sync_playwright() as p:
     im = Image.open(f).convert("RGB")
     check("keyboard nudge moves the frame right", im.size == (w_, h_) and im.getpixel((2, 2)) == (220, 30, 30) and im.getpixel((im.size[0] - 3, 2)) == (30, 180, 60), f"{im.size}")
 
-    # --- QR codes decode to what was typed ---
+    # QR codes decode to what was typed
     page.goto(BASE + "/qr-code-generator")
     page.get_by_label("Web address").fill("example.com/menu")
     f = dl(page, page.get_by_role("button", name="Download PNG"))
@@ -239,12 +239,12 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name="Download PNG"))
     check("qr: coloured code still scans", "FN:Asha Rao" in decode_qr(f))
 
-    # --- Home + palette list the new tools ---
+    # Home + palette list the new tools
     page.goto(BASE + "/")
     for name in ["Watermark PDF", "Add page numbers to PDF", "Crop, rotate & flip image", "QR code generator"]:
         check(f"home lists {name}", page.get_by_role("link", name=re.compile(re.escape(name))).first.is_visible())
 
-    # --- Mobile ---
+    # Mobile
     m = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2)
     mp = m.new_page()
     for path in ["/add-page-numbers-to-pdf", "/watermark-pdf", "/crop-image", "/qr-code-generator"]:

@@ -1,4 +1,4 @@
-"""Wave 3 fixtures: a 5-page text PDF (selectable "Page N" text, A4) and a
+"""PDF fixtures: a 5-page text PDF (selectable "Page N" text, A4) and a
 3-page scanned-style PDF of noisy photos (heavy, for the compressor)."""
 import os
 import numpy as np
@@ -44,4 +44,4 @@ for p in range(3):
     arr = np.asarray(im).astype(float) + rng.normal(0, 14, (2339, 1654, 3))
     pages.append(Image.fromarray(arr.clip(0, 255).astype("uint8")))
 pages[0].save(os.path.join(FX, "scan3.pdf"), save_all=True, append_images=pages[1:], resolution=200, quality=92)
-print("wave 3 fixtures written")
+print("PDF fixtures written")

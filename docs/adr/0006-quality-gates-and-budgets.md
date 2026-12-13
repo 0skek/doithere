@@ -12,5 +12,9 @@ The outputs are files people submit to exam portals, tax records and banks. "The
 4. **CI** runs them in order of cost: fast gates first, then e2e against the exact artifact that was built.
 
 ## Consequences
-- ✅ Tests check the *outcome* the user cares about, and performance regressions fail before merge.
-- ❌ The e2e suite needs Python and system packages (poppler). CI installs them, and the README lists them for local runs.
+
+Gains:
+- Tests check the *outcome* the user cares about, and performance regressions fail before merge.
+
+Costs:
+- The e2e suite needs Python and system packages (poppler). CI installs them, and the README lists them for local runs.

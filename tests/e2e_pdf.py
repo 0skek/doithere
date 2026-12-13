@@ -1,5 +1,5 @@
-"""End-to-end checks for the Wave 3 PDF tools, against the production build.
-Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_w3.py
+"""End-to-end checks for the PDF tools, against the production build.
+Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_pdf.py
 Needs pdftotext/pdfinfo (poppler-utils).
 """
 import os, re, subprocess, sys, zipfile
@@ -13,10 +13,10 @@ HERE = os.path.dirname(__file__)
 FX = os.path.join(HERE, "fixtures")
 if not os.path.exists(os.path.join(FX, "scan3.pdf")):
     sys.path.insert(0, HERE)
-    import make_fixtures_w3  # noqa: F401
+    import make_fixtures_pdf  # noqa: F401
 if not os.path.exists(os.path.join(FX, "portrait.jpg")):
     sys.path.insert(0, HERE)
-    import make_fixtures_w2  # noqa: F401
+    import make_fixtures_india  # noqa: F401
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 results, errors, foreign = [], [], []
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     # Privacy: PDF tools must not talk to any other origin (no CDN for pdf.js, fonts or WASM).
     page.on("request", lambda r: urlparse(r.url).netloc not in (origin, "") and not r.url.startswith(("data:", "blob:")) and foreign.append(r.url))
 
-    # --- Merge: two PDFs + a photo, reordered ---
+    # Merge: two PDFs + a photo, reordered
     page.goto(BASE + "/merge-pdf")
     page.locator("input[type=file]").set_input_files([TEXT5, SCAN3, os.path.join(FX, "portrait.jpg")])
     btn = page.get_by_role("button", name=re.compile(r"Merge 3 files \(9 pages\)"))
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     first_text_page = next(i for i, chunk in enumerate(t.split("\f")) if "Page 1 of 5" in chunk)
     check("merge: order follows the list (scan pages before text)", first_text_page == 3, f"text starts on page {first_text_page + 1}")
 
-    # --- Organize: delete page 2, rotate page 1, move last to first ---
+    # Organize: delete page 2, rotate page 1, move last to first
     page.goto(BASE + "/organize-pdf-pages")
     page.locator("input[type=file]").set_input_files(TEXT5)
     expect(page.get_by_alt_text("Page 5")).to_be_visible(timeout=60000)
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     rot = re.findall(r"Page\s+(\d+) rot:\s+(\d+)", pdf_info(f, "-f", "1", "-l", "4"))
     check("organize: old page 1 rotated 90°", ("2", "90") in rot and ("1", "0") in rot, str(rot))
 
-    # --- Split ---
+    # Split
     page.goto(BASE + "/split-pdf")
     page.locator("input[type=file]").set_input_files(TEXT5)
     expect(page.get_by_text("5 pages ·")).to_be_visible(timeout=30000)
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name=re.compile(r"Download 5 PDFs")))
     check("split/each: 5 files", len(zipfile.ZipFile(f).namelist()) == 5)
 
-    # --- JPG to PDF ---
+    # JPG to PDF
     page.goto(BASE + "/jpg-to-pdf")
     page.locator("input[type=file]").set_input_files([os.path.join(FX, "portrait.jpg"), os.path.join(FX, "photo.jpg")])
     f = dl(page, page.get_by_role("button", name=re.compile(r"Make PDF \(2 pages\)")))
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     jpg_bytes = os.path.getsize(os.path.join(FX, "portrait.jpg")) + os.path.getsize(os.path.join(FX, "photo.jpg"))
     check("jpg→pdf: JPGs embedded untouched (size ≈ inputs)", abs(os.path.getsize(f) - jpg_bytes) < 4000, f"{os.path.getsize(f)} vs {jpg_bytes}")
 
-    # --- PDF to JPG ---
+    # PDF to JPG
     page.goto(BASE + "/pdf-to-jpg")
     page.locator("input[type=file]").set_input_files(TEXT5)
     page.get_by_role("button", name="Convert 5 pages to JPG").click()
@@ -132,7 +132,7 @@ with sync_playwright() as p:
     dark = int((np.asarray(im.convert("L")) < 100).sum())
     check("pdf→jpg: text actually rendered (standard font from /pdfjs)", dark > 2000, f"{dark} dark px")
 
-    # --- Compress: size limit ---
+    # Compress: size limit
     page.goto(BASE + "/compress-pdf")
     page.locator("input[type=file]").set_input_files(SCAN3)
     expect(page.get_by_text("3 pages ·")).to_be_visible(timeout=60000)
@@ -150,7 +150,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name="Download PDF"))
     check("compress/keep text: text survives", page_order(f) == [1, 2, 3, 4, 5])
 
-    # --- Password-protected PDF gives a clear message (qpdf if available) ---
+    # Password-protected PDF gives a clear message (qpdf if available)
     locked = os.path.join(OUT, "locked.pdf")
     if subprocess.run(["which", "qpdf"], capture_output=True).returncode == 0:
         subprocess.run(["qpdf", "--encrypt", "u", "o", "256", "--", TEXT5, locked], check=True)
@@ -159,7 +159,7 @@ with sync_playwright() as p:
         expect(page.get_by_text("password-protected")).to_be_visible(timeout=30000)
         check("locked PDF: friendly message", True)
 
-    # --- Home: PDF drop suggests PDF tools; section listed ---
+    # Home: PDF drop suggests PDF tools; section listed
     page.goto(BASE + "/")
     check("home shows PDF section", page.get_by_role("heading", name="PDF tools").is_visible())
     page.locator("input[type=file]").set_input_files(TEXT5)
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     check("home: PDF drop suggests Compress PDF", sugg.first.is_visible())
     check("home: PDF drop doesn't suggest image tools", page.locator("button", has_text="Resize image").count() == 0)
 
-    # --- Mobile ---
+    # Mobile
     m = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2)
     mp = m.new_page()
     for path in ["/merge-pdf", "/organize-pdf-pages", "/split-pdf", "/compress-pdf", "/jpg-to-pdf", "/pdf-to-jpg"]:

@@ -1,6 +1,6 @@
-"""End-to-end checks for Wave 6 (passport photo sheet, fill PDF form, collage, favicons),
+"""End-to-end checks for print and form tools (passport photo sheet, fill PDF form, collage, favicons),
 against the production build.
-Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_w6.py
+Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_print_forms.py
 Needs poppler-utils, node (for the form fixture) and `pip install playwright pillow numpy pypdf`.
 CHROMIUM=/path/to/chrome overrides the browser.
 """
@@ -15,13 +15,13 @@ HERE = os.path.dirname(__file__)
 FX = os.path.join(HERE, "fixtures")
 sys.path.insert(0, HERE)
 if not os.path.exists(os.path.join(FX, "text5.pdf")):
-    import make_fixtures_w3  # noqa: F401
+    import make_fixtures_pdf  # noqa: F401
 if not os.path.exists(os.path.join(FX, "portrait.jpg")):
-    import make_fixtures_w2  # noqa: F401
+    import make_fixtures_india  # noqa: F401
 if not os.path.exists(os.path.join(FX, "quad.png")):
-    import make_fixtures_w4  # noqa: F401
+    import make_fixtures_edit  # noqa: F401
 if not os.path.exists(os.path.join(FX, "form2.pdf")):
-    subprocess.run(["node", os.path.join(HERE, "make_fixtures_w6.mjs")], check=True)
+    subprocess.run(["node", os.path.join(HERE, "make_fixtures_forms.mjs")], check=True)
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 results, errors, foreign = [], [], []
@@ -45,7 +45,7 @@ def fields(path):
     out = {}
     for k, v in (PdfReader(path).get_fields() or {}).items():
         val, opt = v.get("/V"), v.get("/Opt")
-        # pdf-lib stores radio choices as indexes into /Opt ("/0" → first option).
+        # pdf-lib stores radio choices as indexes into /Opt ("/0" -> first option).
         if opt and isinstance(val, str) and val[1:].isdigit():
             val = "/" + str(opt[int(val[1:])])
         out[k] = val
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: m.type == "error" and errors.append(f"console {page.url}: {m.text[:200]}"))
     page.on("request", lambda r: urlparse(r.url).netloc not in (origin, "") and not r.url.startswith(("data:", "blob:")) and foreign.append(r.url))
 
-    # --- Fill PDF form ---
+    # Fill PDF form
     page.goto(BASE + "/fill-pdf-form")
     page.locator("input[type=file]").set_input_files(F("form2.pdf"))
     expect(page.get_by_role("heading", name="Page 2")).to_be_visible(timeout=30000)
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     page.locator("input[type=file]").set_input_files(F("text5.pdf"))
     check("form: flat PDF explained", page.get_by_text("This PDF has no fillable fields.").is_visible() or (page.wait_for_timeout(1500) or page.get_by_text("This PDF has no fillable fields.").is_visible()))
 
-    # --- Passport photo sheet ---
+    # Passport photo sheet
     page.goto(BASE + "/passport-size-photo-maker")
     page.locator("input[type=file]").set_input_files(F("portrait.jpg"))
     expect(page.get_by_alt_text("Print sheet with 8 photos")).to_be_visible(timeout=30000)
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name="Download sheet (JPG)"))
     check("passport: 2×2 in on A4 → 2480×3508 sheet", Image.open(f).size == (2480, 3508), str(Image.open(f).size))
 
-    # --- Collage ---
+    # Collage
     page.goto(BASE + "/photo-collage-maker")
     page.locator("input[type=file]").set_input_files([F("quad.png"), F("portrait.jpg"), F("photo.jpg")])
     expect(page.get_by_label("Collage of 3 pictures")).to_be_visible(timeout=30000)
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Remove photo.jpg").click()
     check("collage: remove a picture", page.get_by_label("Collage of 2 pictures").is_visible())
 
-    # --- Favicon ---
+    # Favicon
     page.goto(BASE + "/favicon-generator")
     page.get_by_label("Letters or emoji").fill("Dh")
     page.get_by_label("Site name (for the app icon)").fill("DoItHere")
@@ -164,12 +164,12 @@ with sync_playwright() as p:
     f = dl(page, page.get_by_role("button", name="Just favicon.ico"))
     check("favicon: from a logo, single .ico download", Image.open(f).format == "ICO")
 
-    # --- Home ---
+    # Home
     page.goto(BASE + "/")
     for name in ["Passport size photo sheet", "Fill PDF form", "Photo collage maker", "Favicon generator"]:
         check(f"home lists {name}", page.get_by_role("link", name=re.compile("^" + re.escape(name))).first.is_visible())
 
-    # --- Mobile ---
+    # Mobile
     m = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2)
     mp = m.new_page()
     for path in ["/passport-size-photo-maker", "/fill-pdf-form", "/photo-collage-maker", "/favicon-generator"]:

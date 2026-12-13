@@ -1,5 +1,5 @@
-// Wave 6 fixture: a two-page fillable form (pdf-lib, from this repo's node_modules).
-// Run from the repo root: node tests/make_fixtures_w6.mjs
+// Form fixture: a two-page fillable form (pdf-lib, from this repo's node_modules).
+// Run from the repo root: node tests/make_fixtures_forms.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
@@ -30,4 +30,4 @@ agree.addToPage(p2, { x: 50, y: 720, width: 16, height: 16 });
 
 mkdirSync(new URL('./fixtures/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./fixtures/form2.pdf', import.meta.url), await doc.save());
-console.log('wave 6 fixtures written');
+console.log('form fixture written');

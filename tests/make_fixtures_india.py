@@ -1,4 +1,4 @@
-"""Wave 2 fixtures: a portrait on a light wall, a pen signature, and a phone photo of an A4 page at an angle."""
+"""India form fixtures: a portrait on a light wall, a pen signature, and a phone photo of an A4 page at an angle."""
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -7,7 +7,7 @@ FX = os.path.join(os.path.dirname(__file__), "fixtures")
 os.makedirs(FX, exist_ok=True)
 rng = np.random.default_rng(2)
 
-# Portrait: off-white wall, skin-tone head, dark shirt. 1500×2000, noisy like a phone photo.
+# Portrait: off-white wall, skin-tone head, dark shirt. 1500x2000, noisy like a phone photo.
 im = Image.new("RGB", (1500, 2000), (236, 234, 228))
 d = ImageDraw.Draw(im)
 d.ellipse((520, 420, 980, 1000), fill=(196, 150, 120))   # face
@@ -17,7 +17,7 @@ d.ellipse((300, 1000, 1200, 1400), fill=(40, 60, 110))
 arr = np.asarray(im).astype(float) + rng.normal(0, 6, (2000, 1500, 3))
 Image.fromarray(arr.clip(0, 255).astype("uint8")).save(os.path.join(FX, "portrait.jpg"), quality=92)
 
-# Signature: blue-black pen loop on slightly grey paper, 900×300.
+# Signature: blue-black pen loop on slightly grey paper, 900x300.
 sig = Image.new("RGB", (900, 300), (214, 212, 205))
 d = ImageDraw.Draw(sig)
 t = np.linspace(0, 1, 400)
@@ -55,4 +55,4 @@ doc.paste(warped, (0, 0), mask)
 g = np.linspace(1.0, 0.82, W)[None, :, None] * np.linspace(1.0, 0.88, H)[:, None, None]
 arr = (np.asarray(doc).astype(float) * g + rng.normal(0, 4, (H, W, 3))).clip(0, 255).astype("uint8")
 Image.fromarray(arr).filter(ImageFilter.GaussianBlur(0.6)).save(os.path.join(FX, "document.jpg"), quality=90)
-print("wave 2 fixtures written")
+print("India form fixtures written")

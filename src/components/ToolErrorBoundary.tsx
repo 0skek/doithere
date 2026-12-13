@@ -1,15 +1,7 @@
 import { Component, type ReactNode } from 'react';
 
-/**
- * Keeps one broken tool from blanking the page.
- *
- * Two failure kinds are handled differently:
- * - Chunk load failures (a deploy replaced the hashed JS file this tab still
- *   points at, or the network dropped mid-download). A reload fetches the new
- *   HTML and fixes it, so we offer that, and do it automatically once per tab.
- * - Anything else is a bug in the tool. The user's files are still only in this
- *   tab, so we say so and offer a retry that remounts the tool.
- */
+// A deploy replaces the hashed chunks an open tab points at, so a failed chunk
+// load gets one automatic reload. Any other error is a bug in the tool: offer a retry.
 
 const RELOAD_KEY = 'dih:chunk-reload';
 

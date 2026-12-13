@@ -19,7 +19,7 @@ function writeList(key: string, list: string[]) {
   try {
     localStorage.setItem(key, JSON.stringify(list));
   } catch {
-    /* storage disabled (private mode) — features degrade silently */
+    /* storage disabled (private mode) - features degrade silently */
   }
 }
 
@@ -38,7 +38,7 @@ export const favourites = {
   },
 };
 
-// --- File handoff (IndexedDB, because localStorage can't hold Blobs) ---
+// File handoff (IndexedDB, because localStorage can't hold Blobs)
 
 const DB = 'dih-handoff';
 const STORE = 'files';
@@ -86,7 +86,7 @@ export async function takeFiles(): Promise<File[]> {
 }
 
 /**
- * Small local-only JSON values (saved business profile, last exam picked…).
+ * Small local-only JSON values (saved business profile, last exam picked...).
  * Lives in this browser's localStorage and is never sent anywhere.
  */
 export const local = {

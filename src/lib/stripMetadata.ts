@@ -1,9 +1,9 @@
 /**
- * Lossless metadata removal by cutting container segments — the pixel data
+ * Lossless metadata removal by cutting container segments - the pixel data
  * is never decoded or re-encoded.
  */
 
-/** JPEG: drop APP1–APP15 (EXIF, XMP, IPTC, …) and COM. Keeps APP0 (JFIF) and, optionally, APP2 ICC profiles. */
+/** JPEG: drop APP1-APP15 (EXIF, XMP, IPTC, ...) and COM. Keeps APP0 (JFIF) and, optionally, APP2 ICC profiles. */
 export function stripJpeg(buf: ArrayBuffer, keepIcc = true): Uint8Array {
   const src = new Uint8Array(buf);
   if (src[0] !== 0xff || src[1] !== 0xd8) throw new Error('Not a JPEG');

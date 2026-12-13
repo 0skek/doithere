@@ -78,7 +78,6 @@ export default function SignaturePad({ onInk }: { onInk: (ink: Ink) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number; mx: number; my: number } | null>(null);
 
-  // Size the drawing canvas for the screen's pixel density.
   useEffect(() => {
     const c = canvas.current;
     if (!c || mode !== 'draw') return;

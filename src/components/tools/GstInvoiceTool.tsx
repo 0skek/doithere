@@ -125,7 +125,7 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   let page = doc.addPage([A4.w, A4.h]);
   let y = A4.h - M;
 
-  // --- Header: seller (left), invoice facts (right) ---
+  // Header: seller (left), invoice facts (right)
   let lx = M;
   if (p.logo) {
     try {
@@ -176,7 +176,6 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   }
   y = Math.min(ly, ry) - 10;
 
-  // --- Bill to ---
   page.drawLine({ start: { x: M, y }, end: { x: R, y }, thickness: 0.6, color: rule });
   y -= 14;
   text(page, 'BILL TO', M, y, { font: bold, size: 7.5, color: muted });
@@ -194,7 +193,7 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   }
   y -= 10;
 
-  // --- Items table (repeats its header on new pages) ---
+  // Items table (repeats its header on new pages)
   const cols = [
     { k: '#', w: 20, a: 'left' as const },
     { k: 'Description', w: 0, a: 'left' as const },
@@ -236,7 +235,7 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   });
   y -= 8;
 
-  // --- Tax summary by rate (left) and totals (right) ---
+  // Tax summary by rate (left) and totals (right)
   const taxCols = c.inter ? ['Rate', 'Taxable', 'IGST'] : ['Rate', 'Taxable', 'CGST', c.sgstLabel];
   const tw = W * 0.5;
   const tcw = tw / taxCols.length;
@@ -275,7 +274,7 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   }
   y -= 14;
 
-  // --- Bank + terms (left), signature (right) ---
+  // Bank + terms (left), signature (right)
   ensure(90);
   const blockTop = y;
   const bank = [p.bankName && `Bank: ${p.bankName}`, p.account && `A/c no.: ${p.account}`, p.ifsc && `IFSC: ${p.ifsc}`].filter(Boolean) as string[];
@@ -306,7 +305,7 @@ async function makePdf(p: Profile, inv: Invoice, c: Calc): Promise<Blob> {
   return new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' });
 }
 
-/** Downscale a logo to ≤ 300 px PNG so the saved profile stays small. */
+/** Downscale a logo to <= 300 px PNG so the saved profile stays small. */
 async function logoDataUrl(file: File): Promise<string> {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 300 / Math.max(bmp.width, bmp.height));
@@ -365,7 +364,7 @@ export default function GstInvoiceTool(_: ToolProps) {
   const setIv = (k: keyof Invoice) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setInv({ ...inv, [k]: k === 'buyerGstin' ? e.target.value.toUpperCase().trim() : e.target.value });
   const setItem = (id: number, patch: Partial<Item>) => setInv({ ...inv, items: inv.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) });
 
-  // Seller GSTIN → state; buyer GSTIN → buyer state and place of supply.
+  // Seller GSTIN -> state; buyer GSTIN -> buyer state and place of supply.
   useEffect(() => {
     const s = p.gstin.slice(0, 2);
     if (GSTIN_RE.test(p.gstin) && stateName(s) && s !== p.state) setP((x) => ({ ...x, state: s }));

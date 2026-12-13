@@ -56,7 +56,8 @@ function useCountUp(target: number, ms = 600) {
 const BURST_COLORS = ['var(--color-accent)', 'var(--color-good)', 'var(--color-ink)', '#f5a524'];
 
 function Burst() {
-  const parts = useMemo(
+  // Random once per burst: the initializer runs only on mount.
+  const [parts] = useState(
     () =>
       Array.from({ length: 16 }, (_, i) => {
         const angle = (i / 16) * Math.PI * 2 + Math.random() * 0.4;
@@ -69,7 +70,6 @@ function Burst() {
           animationDelay: `${Math.random() * 60}ms`,
         } as CSSProperties;
       }),
-    [],
   );
   if (reducedMotion()) return null;
   return (
@@ -202,7 +202,7 @@ export default function Results({ jobs, zipName, onClear }: { jobs: Job[]; zipNa
   const [compare, setCompare] = useState<Job | null>(null);
   const [zipping, setZipping] = useState(false);
 
-  // Celebrate when new files finish (busy → idle). Settings re-runs on the same files stay quiet.
+  // Celebrate when new files finish (busy -> idle). Settings re-runs on the same files stay quiet.
   const [burst, setBurst] = useState(0);
   const wasBusy = useRef(busy);
   const celebratedFor = useRef(0);

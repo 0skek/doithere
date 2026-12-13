@@ -12,6 +12,10 @@ WASM encoders (MozJPEG, AVIF, OxiPNG) and ML inference take hundreds of millisec
 - Background removal has its own worker: WebGPU when available, WASM otherwise. It uses the light model on low-memory or save-data devices, and falls back to it after an OOM.
 
 ## Consequences
-- ✅ The UI stays responsive, and throughput scales with the device instead of crashing it.
-- ✅ The worker API is typed end to end (`Comlink.Remote<ImageWorkerApi>`).
-- ❌ Transferred buffers can't be reused by the caller. This is documented at the API.
+
+Gains:
+- The UI stays responsive, and throughput scales with the device instead of crashing it.
+- The worker API is typed end to end (`Comlink.Remote<ImageWorkerApi>`).
+
+Costs:
+- Transferred buffers can't be reused by the caller. This is documented at the API.

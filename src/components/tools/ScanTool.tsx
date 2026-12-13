@@ -105,7 +105,7 @@ function CornerEditor({ page, onChange }: { page: Page; onChange: (q: Quad) => v
 }
 
 async function render(page: Page, look: Look, maxSide: number) {
-  // Yield first so the "Working…" state paints before the CPU-heavy warp.
+  // Yield first so the "Working..." state paints before the CPU-heavy warp.
   await new Promise((r) => setTimeout(r, 0));
   return applyLook(warp(page.bmp, page.quad, maxSide), look);
 }
@@ -146,7 +146,6 @@ export default function ScanTool({ tool, initialFiles }: ToolProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Live preview of the selected page at a modest size.
   const gen = useRef(0);
   useEffect(() => {
     if (!page) return setPreview(null);

@@ -8,11 +8,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "budget": "node scripts/perf-budget.mjs",
-    "verify": "npm run check && npm test && npm run build"
+    "verify": "npm run check && npm run lint && npm test && npm run build",
+    "lint": "oxlint src scripts tests/unit"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.97.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

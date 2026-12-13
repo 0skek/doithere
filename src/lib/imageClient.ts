@@ -28,7 +28,7 @@ function worker(): Remote {
   return w;
 }
 
-/** ImageData is transferred (not copied) — don't use `img` after calling these. */
+/** ImageData is transferred (not copied) - don't use `img` after calling these. */
 export function encodeImage(img: ImageData, format: OutFormat, quality: number) {
   return worker().encode(Comlink.transfer(img, [img.data.buffer]), format, quality);
 }
@@ -41,7 +41,6 @@ export function encodeInRange(img: ImageData, minBytes: number, maxBytes: number
   return worker().encodeInRange(Comlink.transfer(img, [img.data.buffer]), minBytes, maxBytes);
 }
 
-/** Run async jobs with bounded concurrency. */
 export async function runLimited<T>(items: T[], limit: number, fn: (item: T, i: number) => Promise<void>) {
   let i = 0;
   const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {

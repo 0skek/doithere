@@ -50,7 +50,6 @@ export default function HomeDrop() {
     window.location.href = `/${t.slug}`;
   };
 
-  // Number keys pick a suggestion; Esc starts over.
   useEffect(() => {
     if (!files.length) return;
     const onKey = (e: KeyboardEvent) => {

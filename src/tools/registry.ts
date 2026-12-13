@@ -6,7 +6,7 @@ export type Category = 'ai' | 'image' | 'pdf' | 'india';
 
 export interface ToolMeta {
   id: string;
-  /** URL path segment — keep it matching what people search for. */
+  /** URL path segment - keep it matching what people search for. */
   slug: string;
   name: string;
   category: Category;

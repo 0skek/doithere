@@ -9,7 +9,7 @@ import { FORMAT_EXT, FORMAT_MIME, downloadBlob, formatBytes, formatFromMime, wit
 
 type Mode = 'black' | 'pixel' | 'blur';
 
-/** Fractions of the image (0–1), so the screen copy and the full-size one agree. */
+/** Fractions of the image (0-1), so the screen copy and the full-size one agree. */
 interface Box {
   id: string;
   x: number;

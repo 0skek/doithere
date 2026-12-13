@@ -107,7 +107,6 @@ export default function ExamPhotoTool({ tool, initialFiles, preset }: ToolProps)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The frame must follow the spec's aspect ratio when the exam or document changes.
   useEffect(() => {
     if (!cur) return;
     const r = rects[kind];
@@ -117,7 +116,7 @@ export default function ExamPhotoTool({ tool, initialFiles, preset }: ToolProps)
   const rect = rects[kind];
   const doClean = !!clean[kind];
 
-  // Render → encode, debounced; a newer run supersedes an older one.
+  // Render -> encode, debounced; a newer run supersedes an older one.
   const gen = useRef(0);
   useEffect(() => {
     if (!cur || !rect || Math.abs(rect.w / rect.h - aspect) > 0.001) {

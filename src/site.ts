@@ -1,4 +1,3 @@
-// Working name — the real name/domain is still an open decision. Change it here only.
 export const SITE = {
   name: 'DoItHere',
   tagline: "Don't upload it. DoItHere.",

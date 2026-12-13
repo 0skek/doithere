@@ -13,7 +13,7 @@ type Colour = 'grey' | 'red' | 'blue';
 interface Settings {
   text: string;
   layout: Layout;
-  /** How much of the page the text spans, 20–100. */
+  /** How much of the page the text spans, 20-100. */
   size: number;
   /** Percent. */
   opacity: number;

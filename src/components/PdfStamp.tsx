@@ -151,7 +151,7 @@ export function StampPreview({
   setIndex: (i: number) => void;
   preview: { url: string; w: number; h: number } | null;
   error: string | null;
-  /** Point of interest (0–1 across, 0–1 down) to show magnified. */
+  /** Point of interest (0-1 across, 0-1 down) to show magnified. */
   focus?: { x: number; y: number };
 }) {
   return (

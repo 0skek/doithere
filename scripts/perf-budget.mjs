@@ -1,13 +1,6 @@
-// Performance budget: the JavaScript a page needs before it is interactive.
-//
-// For every built HTML page, start from the scripts the HTML references
-// (island components, renderers, <script src>, modulepreload), follow their
-// *static* imports through the chunk graph, and sum the gzipped size. Dynamic
-// import() targets are excluded on purpose: tool code, WASM codecs and the AI
-// model load on demand, and that lazy split is what this guard protects.
-//
-// Fails the build when any page goes over BUDGET_KB, and prints the top pages
-// so a regression is easy to trace. Run alone with `node scripts/perf-budget.mjs`.
+// Fails the build when a page's initial JS (gzip) is over BUDGET_KB. Starts from the
+// scripts each HTML page references and follows static imports only: tool code and
+// codecs behind import() load on demand and don't count.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -16,7 +9,7 @@ const DIST = 'dist';
 export const BUDGET_KB = Number(process.env.JS_BUDGET_KB ?? 100);
 
 const ENTRY_RE = /(?:src|href|component-url|renderer-url|before-hydration-url)="(\/_astro\/[^"]+\.js)"/g;
-// Static imports only: `import x from "./a.js"`, `import "./a.js"`, `export … from "./a.js"`.
+// Static imports only: `import x from "./a.js"`, `import "./a.js"`, `export ... from "./a.js"`.
 // Minified output looks like `import{a as b}from"./x.js"`; `import("./x.js")` never matches (the paren).
 const STATIC_IMPORT_RE = /\b(?:import|export)\s*(?:[\w$\s{},*]*?from\s*)?["'](\.{1,2}\/[^"']+\.js)["']/g;
 

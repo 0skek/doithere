@@ -121,14 +121,12 @@ export default function PassportSheetTool({ tool, initialFiles }: ToolProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A new photo size means a new frame shape.
   useEffect(() => {
     if (bmp) setRect(initialRect(bmp.width, bmp.height, aspect, true));
   }, [bmp, aspect]);
 
   useEffect(() => setCount(null), [sheet, size]);
 
-  // Sheet preview, debounced while the frame is being dragged.
   useEffect(() => {
     if (!bmp || !rect || Math.abs(rect.w / rect.h - aspect) > 0.001) return;
     clearTimeout(timer.current);
@@ -166,7 +164,7 @@ export default function PassportSheetTool({ tool, initialFiles }: ToolProps) {
       const { PDFDocument } = await loadPdfLib();
       const doc = await PDFDocument.create();
       const img = await doc.embedJpg(await (await toBlob(drawSheet(bmp!, rect!, sheet, size, n, border))).arrayBuffer());
-      // The page is exactly the paper size, so “actual size” printing gives true millimetres.
+      // The page is exactly the paper size, so "actual size" printing gives true millimetres.
       const page = doc.addPage([L.W * MM, L.H * MM]);
       page.drawImage(img, { x: 0, y: 0, width: L.W * MM, height: L.H * MM });
       const blob = new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' });

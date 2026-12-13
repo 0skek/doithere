@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck · unit tests · build + budgets
+    name: Typecheck, lint, unit tests, build + budgets
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,6 +23,7 @@ jobs:
       # onnxruntime-node downloads a native binary the browser build never uses.
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - run: npm run lint
       - run: npm test
       # Build also runs postbuild (25 MiB per-file limit) and perf-budget (initial JS per page).
       - run: npm run build
@@ -63,7 +64,7 @@ jobs:
           npx --yes wait-on http://127.0.0.1:4321 --timeout 60000
       # Each suite generates its own fixtures on first run.
       - run: |
-          for t in e2e e2e_w2 e2e_w3 e2e_w4 e2e_w5 e2e_w6; do
+          for t in e2e_image e2e_india e2e_pdf e2e_edit e2e_sign_redact e2e_print_forms; do
             echo "::group::$t"
             python3 tests/$t.py
             echo "::endgroup::"

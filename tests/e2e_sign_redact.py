@@ -1,6 +1,6 @@
-"""End-to-end checks for Wave 5 (sign PDF, PDF to text, blur & redact, watermark images),
+"""End-to-end checks for signing and redaction (sign PDF, PDF to text, blur & redact, watermark images),
 against the production build.
-Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_w5.py
+Run: npm run build && npx astro preview --port 4321 &  then  python3 tests/e2e_sign_redact.py
 Needs poppler-utils and `pip install playwright pillow numpy`. CHROMIUM=/path/to/chrome overrides the browser.
 """
 import os, re, subprocess, sys
@@ -14,11 +14,11 @@ HERE = os.path.dirname(__file__)
 FX = os.path.join(HERE, "fixtures")
 sys.path.insert(0, HERE)
 if not os.path.exists(os.path.join(FX, "text5.pdf")):
-    import make_fixtures_w3  # noqa: F401
+    import make_fixtures_pdf  # noqa: F401
 if not os.path.exists(os.path.join(FX, "portrait.jpg")):
-    import make_fixtures_w2  # noqa: F401
+    import make_fixtures_india  # noqa: F401
 if not os.path.exists(os.path.join(FX, "rot3.pdf")):
-    import make_fixtures_w4  # noqa: F401
+    import make_fixtures_edit  # noqa: F401
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 results, errors, foreign = [], [], []
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: m.type == "error" and errors.append(f"console {page.url}: {m.text[:200]}"))
     page.on("request", lambda r: urlparse(r.url).netloc not in (origin, "") and not r.url.startswith(("data:", "blob:")) and foreign.append(r.url))
 
-    # --- Sign PDF ---
+    # Sign PDF
     page.goto(BASE + "/sign-pdf")
     page.locator("input[type=file]").first.set_input_files(ROT3)
     expect(page.get_by_alt_text("Page 1")).to_be_visible(timeout=60000)
@@ -126,7 +126,7 @@ with sync_playwright() as p:
     page_img = raster(f, 2, 60)
     check("sign: photo signature has no paper box", (page_img > 245).mean() > 0.9)
 
-    # --- PDF to text ---
+    # PDF to text
     page.goto(BASE + "/pdf-to-text")
     page.locator("input[type=file]").set_input_files(TEXT5)
     box = page.get_by_label("Text from the PDF")
@@ -144,7 +144,7 @@ with sync_playwright() as p:
     expect(page.get_by_text("This PDF has no text to pull out.")).to_be_visible(timeout=60000)
     check("text: scanned PDF explained, nothing to download", page.get_by_role("button", name="Download .txt").is_disabled())
 
-    # --- Blur & redact ---
+    # Blur & redact
     page.goto(BASE + "/blur-redact-image")
     page.locator("input[type=file]").set_input_files(QUAD)
     stage = page.get_by_label("Your picture with hidden areas applied")
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     page.keyboard.press("Delete")
     check("redact: Delete removes the area", page.get_by_role("button", name=re.compile("Blur area")).count() == 0)
 
-    # --- Watermark images (batch) ---
+    # Watermark images (batch)
     page.goto(BASE + "/watermark-image")
     page.get_by_label("Watermark text").fill("© Test Studio")
     page.locator("input[type=file]").set_input_files([QUAD, os.path.join(FX, "portrait.jpg")])
@@ -199,12 +199,12 @@ with sync_playwright() as p:
     q = [changed[:150, :200].mean(), changed[:150, 200:].mean(), changed[150:, :200].mean(), changed[150:, 200:].mean()]
     check("watermark image: Hindi text, repeated over every quarter", min(q) > 0.01, " ".join(f"{x:.3f}" for x in q))
 
-    # --- Home lists them ---
+    # Home lists them
     page.goto(BASE + "/")
     for name in ["Sign PDF", "PDF to text", "Blur & redact image", "Watermark images"]:
         check(f"home lists {name}", page.get_by_role("link", name=re.compile("^" + re.escape(name))).first.is_visible())
 
-    # --- Mobile ---
+    # Mobile
     m = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2, has_touch=True)
     mp = m.new_page()
     for path in ["/sign-pdf", "/pdf-to-text", "/blur-redact-image", "/watermark-image"]:

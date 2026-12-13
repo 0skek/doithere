@@ -5,7 +5,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# Cross-origin isolation enables SharedArrayBuffer → multi-threaded WASM for the AI model.
+# Cross-origin isolation enables SharedArrayBuffer -> multi-threaded WASM for the AI model.
 # Scoped to the pages that need it: COEP breaks third-party embeds (ads, donation widgets),
 # so never set it site-wide. "credentialless" still allows the model CDN fetches.
 /remove-background

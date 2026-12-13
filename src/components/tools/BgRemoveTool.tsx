@@ -62,7 +62,7 @@ const QUALITY_INFO: Record<Quality, string> = {
   light: 'People only. 12–25 MB download, once. For slow connections or older phones.',
 };
 
-/** Large inputs are processed at ≤ 2048 px on the long side; the model's own input is far smaller anyway. */
+/** Large inputs are processed at <= 2048 px on the long side; the model's own input is far smaller anyway. */
 const MAX_SIDE = 2048;
 
 function downscale(img: ImageData): ImageData {

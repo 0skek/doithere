@@ -113,8 +113,8 @@ export const pdfBlob = (bytes: Uint8Array) => new Blob([bytes as BlobPart], { ty
 /**
  * Turn any image file into something pdf-lib can embed (JPEG or PNG only).
  * JPEGs and PNGs go in byte-for-byte (no quality loss, no growth) unless the
- * JPEG relies on EXIF rotation, which PDFs ignore — then the pixels are rotated
- * and re-encoded. Every other format (HEIC, WebP, AVIF…) becomes a JPEG.
+ * JPEG relies on EXIF rotation, which PDFs ignore - then the pixels are rotated
+ * and re-encoded. Every other format (HEIC, WebP, AVIF...) becomes a JPEG.
  */
 export async function imageForPdf(file: File): Promise<{ bytes: Uint8Array; kind: 'jpg' | 'png' }> {
   if (file.type === 'image/png') return { bytes: new Uint8Array(await file.arrayBuffer()), kind: 'png' };

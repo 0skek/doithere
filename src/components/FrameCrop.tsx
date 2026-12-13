@@ -70,7 +70,6 @@ export default function FrameCrop({
     const dy = (e.clientY - d.sy) * k;
     if (d.mode === 'move') set({ ...d.start, x: d.start.x + dx, y: d.start.y + dy });
     else {
-      // Resize from the bottom-right corner, top-left stays put.
       const w = Math.max(d.start.w + dx, (d.start.h + dy) * aspect);
       set({ ...d.start, w, h: w / aspect });
     }

@@ -92,7 +92,6 @@ export function compose(photo: ImageBitmap, sign: ImageBitmap, s: Settings): Ima
     g.strokeRect(0.5, 0.5, W - 1, H - 1);
     return g.getImageData(0, 0, W, H);
   }
-  // Side by side: photo (with text under it) on the left, signature on the right.
   const pw = Math.round(W * 0.42);
   const ph = Math.round(pw * (4.5 / 3.5));
   H = ph + textH;

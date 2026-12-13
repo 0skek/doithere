@@ -109,10 +109,22 @@ export function detectQuad(src: CanvasImageSource & { width: number; height: num
     if (label[p] !== bestId) continue;
     const x = p % w;
     const y = (p - x) / w;
-    if (x + y < mTl) (mTl = x + y), (tl = [x, y]);
-    if (x + y > mBr) (mBr = x + y), (br = [x, y]);
-    if (x - y > mTr) (mTr = x - y), (tr = [x, y]);
-    if (x - y < mBl) (mBl = x - y), (bl = [x, y]);
+    if (x + y < mTl) {
+      mTl = x + y;
+      tl = [x, y];
+    }
+    if (x + y > mBr) {
+      mBr = x + y;
+      br = [x, y];
+    }
+    if (x - y > mTr) {
+      mTr = x - y;
+      tr = [x, y];
+    }
+    if (x - y < mBl) {
+      mBl = x - y;
+      bl = [x, y];
+    }
   }
   const s = (p: Pt): Pt => [Math.max(0, Math.min(W0, (p[0] + 0.5) / k)), Math.max(0, Math.min(H0, (p[1] + 0.5) / k))];
   const q: Quad = [s(tl), s(tr), s(br), s(bl)];
@@ -146,7 +158,7 @@ export function outputSize(q: Quad, maxSide: number) {
   return { w: Math.max(16, Math.round(w * k)), h: Math.max(16, Math.round(h * k)) };
 }
 
-/** Solve the 3×3 homography that maps the unit rectangle (w×h) onto the quad. */
+/** Solve the 3x3 homography that maps the unit rectangle (wxh) onto the quad. */
 function homography(w: number, h: number, q: Quad) {
   const src: Pt[] = [
     [0, 0],
@@ -177,7 +189,7 @@ function homography(w: number, h: number, q: Quad) {
       b[r] -= f * b[c];
     }
   }
-  const x = new Array(8).fill(0);
+  const x: number[] = Array(8).fill(0);
   for (let r = 7; r >= 0; r--) {
     let s = b[r];
     for (let k = r + 1; k < 8; k++) s -= A[r][k] * x[k];
@@ -187,7 +199,7 @@ function homography(w: number, h: number, q: Quad) {
 }
 
 /**
- * Flatten the quad from `src` into a w×h rectangle (bilinear sampling).
+ * Flatten the quad from `src` into a wxh rectangle (bilinear sampling).
  * The source is first drawn at just enough resolution for the output, so a
  * 48 MP photo never becomes a 190 MB pixel buffer.
  */

@@ -80,7 +80,6 @@ function CropBox({ src, W, H, aspect, rect, onChange }: { src: string; W: number
       onChange({ ...s, x: Math.max(0, Math.min(W - s.w, s.x + dx)), y: Math.max(0, Math.min(H - s.h, s.y + dy)) });
       return;
     }
-    // The opposite corner stays put; the dragged one follows the pointer.
     const east = d.mode[1] === 'e';
     const south = d.mode[0] === 's';
     const fx = east ? s.x : s.x + s.w;
@@ -225,7 +224,6 @@ export default function CropTool({ tool, initialFiles }: ToolProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bmp, turn, flipH, flipV]);
 
-  // New picture, turn or aspect → start from the biggest frame that fits.
   useEffect(() => {
     if (bmp) setRect(fullRect(W, H, aspect));
     setResult(null);

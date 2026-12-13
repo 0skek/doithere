@@ -1,7 +1,7 @@
 /**
  * Reading and drawing PDFs with pdf.js (loaded lazily, only by PDF tools).
  * pdf-lib (lib/pdf.ts) writes PDFs; pdf.js is only used where we need pixels:
- * thumbnails, PDF → JPG, and the "pages become images" compressor.
+ * thumbnails, PDF -> JPG, and the "pages become images" compressor.
  * Data files (fonts, CMaps, WASM decoders) come from our own origin, /pdfjs/.
  */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -83,7 +83,6 @@ export async function renderPage(doc: PDFDocumentProxy, n: number, o: RenderOpts
 export const canvasToBlob = (c: HTMLCanvasElement, type = 'image/jpeg', quality = 0.9) =>
   new Promise<Blob>((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the page.'))), type, quality));
 
-/** Small JPEG data for page thumbnails. */
 export async function thumbnail(doc: PDFDocumentProxy, n: number, maxSide = 220, rotate = 0): Promise<string> {
   const c = await renderPage(doc, n, { maxSide, rotate });
   const url = URL.createObjectURL(await canvasToBlob(c, 'image/jpeg', 0.7));
