@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ToolApp from '../components/ToolApp';
-import { SITE } from '../site';
+import { SITE, canonicalPath } from '../site';
 import { TOOLS, type ToolMeta } from '../tools/registry';
 
 export function getStaticPaths() {
@@ -11,16 +11,28 @@ export function getStaticPaths() {
 const { tool } = Astro.props as { tool: ToolMeta };
 const related = [...TOOLS.filter((t) => t.id !== tool.id && t.category === tool.category), ...TOOLS.filter((t) => t.category !== tool.category)].slice(0, 4);
 const title = `${tool.name} — free, private, in your browser | ${SITE.name}`;
+const home = new URL('/', Astro.site).toString();
+const url = new URL(canonicalPath(`/${tool.slug}`), Astro.site).toString();
 
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: `${tool.name} — ${SITE.name}`,
+    url,
+    publisher: { '@type': 'Organization', '@id': `${home}#organization`, name: SITE.name, url: home },
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Any (web browser)',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: tool.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: home },
+      { '@type': 'ListItem', position: 2, name: tool.name, item: url },
+    ],
   },
   {
     '@context': 'https://schema.org',

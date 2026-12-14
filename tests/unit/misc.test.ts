@@ -54,3 +54,14 @@ describe('isChunkLoadError (stale deploy detection)', () => {
     expect(isChunkLoadError(new Error('Cannot read properties of undefined'))).toBe(false);
   });
 });
+
+describe('canonicalPath (a canonical that redirects confuses search engines)', () => {
+  it('drops the .html that build.format "file" adds', async () => {
+    const { canonicalPath } = await import('../../src/site');
+    expect(canonicalPath('/index.html')).toBe('/');
+    expect(canonicalPath('/')).toBe('/');
+    expect(canonicalPath('/compress-image.html')).toBe('/compress-image');
+    expect(canonicalPath('/compress-image')).toBe('/compress-image');
+    expect(canonicalPath('/ssc-cgl-photo-resize.html')).toBe('/ssc-cgl-photo-resize');
+  });
+});

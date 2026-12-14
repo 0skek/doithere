@@ -6,13 +6,29 @@ import { TOOLS, CATEGORY_LABEL, type Category } from '../tools/registry';
 import { EXAMS } from '../lib/exam';
 
 const categories: Category[] = ['ai', 'image', 'pdf', 'india'];
+// WebSite.name/alternateName feed Google's site-name system: what shows above the
+// result and what a search for "doithere" or "do it here" is matched against.
+const home = new URL('/', Astro.site).toString();
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${home}#website`,
     name: SITE.name,
-    url: Astro.site?.toString(),
+    alternateName: SITE.alternateNames,
+    url: home,
     description: SITE.description,
+    inLanguage: 'en',
+    publisher: { '@id': `${home}#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${home}#organization`,
+    name: SITE.name,
+    alternateName: SITE.alternateNames,
+    url: home,
+    logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', Astro.site).toString(), width: 512, height: 512 },
   },
 ];
 ---
