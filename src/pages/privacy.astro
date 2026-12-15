@@ -3,21 +3,38 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../site';
 ---
 
-<Base title={`How privacy works | ${SITE.name}`} description="How the tools process files entirely on your device, what is downloaded, and what is never sent.">
-  <article class="mx-auto max-w-2xl px-5 pt-14 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3 [&_p]:text-muted">
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">How privacy works</h1>
-    <p>Short version: your files are opened and processed by your own browser. They are never sent to a server — ours or anyone else's. There is no server that could receive them.</p>
+<Base title={`How privacy works | ${SITE.name}`} description="How the tools process files entirely on your device, what is downloaded, what is never sent, and how to check it yourself.">
+  <article class="mx-auto max-w-2xl px-5 pt-14 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-balance [&_p]:mt-3 [&_p]:text-muted [&_p]:text-pretty [&_li]:text-muted [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-ink [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-ink">
+    <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">How privacy works</h1>
+    <p>Short version: your files are opened and processed by your own browser. They are never sent to a server, ours or anyone else's. There is no server that could receive them.</p>
+
+    <h2>Don't take our word for it</h2>
+    <p>
+      Every page is served with a Content Security Policy that tells your browser this page may only talk to <code>doithere.site</code>. Even if our code tried to send your file somewhere, the browser would block it. Three ways to check:
+    </p>
+    <ol class="mt-3 list-decimal space-y-2 pl-5">
+      <li><strong class="font-medium text-ink">Watch the network.</strong> Open your browser's developer tools (F12), go to the Network tab, and use any tool. Nothing goes out with your file in it.</li>
+      <li><strong class="font-medium text-ink">Go offline.</strong> Load a tool, turn off Wi-Fi, and use it. It still works, because the work happens on your device.</li>
+      <li><strong class="font-medium text-ink">Read the policy.</strong> In the Network tab, click the page itself and look for the <code>content-security-policy</code> response header: <code>connect-src 'self'</code> is the rule that keeps requests on this site.</li>
+    </ol>
+    <p>The "bytes uploaded" counter at the top of every page also counts everything the page sends. It stays at zero.</p>
 
     <h2>What gets downloaded</h2>
-    <p>The website itself, the image codecs (WebAssembly) and, for AI tools, the model files. These are downloads to your device. After the first visit they are cached, so the tools keep working offline.</p>
+    <p>The website itself and the image and PDF engines (WebAssembly), all from this site. After the first visit they are cached, so the tools keep working offline.</p>
+    <p>
+      One exception: the <a href="/remove-background">background remover</a> downloads its AI model from Hugging Face (<code>huggingface.co</code>) and the engine that runs it from jsDelivr (<code>cdn.jsdelivr.net</code>). These are downloads to your device: no file or file data is sent with them. As with any download, those services see your IP address. Both are cached after the first use. That page's security policy allows those two hosts and nothing else.
+    </p>
 
     <h2>What gets uploaded</h2>
-    <p>Nothing. The counter in the header tracks every byte this page sends in a request body. It stays at zero while you use the tools — check it yourself, or open your browser's network tab.</p>
+    <p>Nothing.</p>
 
     <h2>What we store</h2>
     <p>Only on your device: which tools you used recently, in your browser's local storage. No file, no file name, no account. Clear your browser data and it's gone.</p>
 
     <h2>Analytics</h2>
-    <p>If analytics are enabled, they are page-level and cookieless (which tool pages are visited), used to decide what to build next. They never include anything about your files.</p>
+    <p>None right now. If we add them, they will be page-level and cookieless (which tool pages are visited), used to decide what to build next, and this page will say which service is used. They will never include anything about your files.</p>
+
+    <h2>The code is public</h2>
+    <p>Everything this site runs is on <a href={SITE.sameAs[0]} rel="noopener">GitHub</a>, so anyone can check what it does.</p>
   </article>
 </Base>

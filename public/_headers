@@ -1,16 +1,33 @@
 # Cloudflare Pages headers.
 
+# The privacy promise, enforced by the browser: connect-src 'self' means page code
+# cannot send a request to any other server, and img-src/form-action close the other
+# ways out. Only the background remover may reach its model hosts (rules below).
+# script-src keeps 'unsafe-inline' for Astro's island loader; 'wasm-unsafe-eval'
+# allows WebAssembly and nothing else (no eval).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
 
-# Cross-origin isolation enables SharedArrayBuffer -> multi-threaded WASM for the AI model.
-# Scoped to the pages that need it: COEP breaks third-party embeds (ads, donation widgets),
-# so never set it site-wide. "credentialless" still allows the model CDN fetches.
+# The background remover downloads its AI model from Hugging Face and the ONNX
+# Runtime from jsDelivr (see README, "Third-party requests"). Its page and its
+# worker (a worker's CSP comes from its own script response) get those two hosts.
+# Cross-origin isolation (COOP/COEP) enables SharedArrayBuffer -> multi-threaded WASM.
+# Scoped to this page: COEP breaks third-party embeds (ads, donation widgets), so never
+# set it site-wide. "credentialless" still allows the model CDN fetches.
+# Keep ONE block per path: Pages keeps only the last block when a path repeats.
 /remove-background
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: credentialless
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+
+/_astro/bgRemove.worker-*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net
 
 # Workers started by an isolated page must carry a matching COEP header, or
 # Chrome blocks them (net::ERR_BLOCKED_BY_RESPONSE) and the AI model never loads.

@@ -1,0 +1,137 @@
+---
+// Cloudflare Pages serves dist/404.html, with a 404 status, for any path that doesn't exist.
+import Base from '../layouts/Base.astro';
+import HomeDrop from '../components/HomeDrop';
+import { SITE } from '../site';
+import { TOOLS } from '../tools/registry';
+
+const POPULAR = ['compress-image', 'remove-background', 'merge-pdf', 'compress-pdf', 'exam-photo-signature-resizer', 'convert-image'];
+const popular = POPULAR.map((slug) => TOOLS.find((t) => t.slug === slug)).filter((t) => t !== undefined);
+---
+
+<Base title={`Page not found | ${SITE.name}`} description="This page doesn't exist. Every tool is still one click away." noindex>
+  <section class="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 pb-6 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div>
+      <!-- Squashes flat once on load ("compressed too hard"), then springs back. -->
+      <p aria-hidden="true" class="nf-404 text-[clamp(7rem,24vw,13rem)] leading-[0.85] font-bold tracking-[-0.06em] tabular-nums select-none">
+        4<span class="nf-zero">0</span>4
+      </p>
+      <h1 class="rise mt-6 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl" style="animation-delay:60ms">
+        This page doesn't&nbsp;exist.
+      </h1>
+      <p class="rise mt-4 max-w-md text-lg leading-relaxed text-pretty text-muted" style="animation-delay:120ms">
+        Either the link is broken, or we compressed this page a little too hard. Good news: we can't find your files either. That's kind of the&nbsp;point.
+      </p>
+      <div class="rise mt-8 flex flex-wrap items-center gap-3" style="animation-delay:180ms">
+        <a href="/" class="btn btn-primary min-h-11 px-5">Back to all tools</a>
+        <button type="button" id="nf-search" class="btn min-h-11 px-5">
+          Search tools
+          <kbd class="hidden rounded border border-line px-1.5 font-mono text-[10px] text-muted sm:inline">Ctrl K</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- The joke, as a compression result. The bar shrinks to nothing once, on load. -->
+    <figure class="rise panel p-5 font-mono text-sm sm:p-6" style="animation-delay:200ms" aria-label="Compression result: this page went from 1 page to 0 KB">
+      <div class="flex items-center justify-between gap-4 border-b border-line pb-4">
+        <span class="label">compress · target 0 KB</span>
+        <span class="label text-good">Done</span>
+      </div>
+      <dl class="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 tabular-nums">
+        <dt class="text-muted">Looked for</dt>
+        <dd class="min-w-0 truncate"><code id="nf-path">this page</code></dd>
+
+        <dt class="text-muted">Before</dt>
+        <dd class="flex items-center gap-3">
+          <span class="w-16 shrink-0">1 page</span>
+          <span class="h-2 flex-1 rounded-full bg-ink"></span>
+        </dd>
+
+        <dt class="text-muted">After</dt>
+        <dd class="flex items-center gap-3">
+          <span class="w-16 shrink-0">0 KB</span>
+          <span class="relative h-2 flex-1 rounded-full bg-line/60">
+            <span class="nf-bar absolute inset-0 origin-left rounded-full bg-ink"></span>
+          </span>
+        </dd>
+
+        <dt class="text-muted">Saved</dt>
+        <dd class="text-good">100% <span class="text-muted">(of everything)</span></dd>
+      </dl>
+      <figcaption class="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+        Target size reached. Nobody asked for&nbsp;this.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-5">
+    <h2 class="label mt-12 mb-4">Popular tools</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        popular.map((t) => (
+          <li>
+            <a href={`/${t.slug}`} class="panel spot group flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-ink hover:shadow-[0_8px_24px_-12px_rgb(0_0_0/0.25)] active:translate-y-0 active:scale-[0.99]">
+              <span class="flex items-center justify-between font-medium">
+                {t.name}
+                <span class="font-mono text-muted transition-all group-hover:translate-x-1 group-hover:text-accent">→</span>
+              </span>
+              <span class="mt-1.5 text-sm text-muted">{t.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="label mt-14 mb-4">Or drop a file and we'll find the right tool</h2>
+    <div class="max-w-2xl">
+      <HomeDrop client:visible />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Fades in like the rest, then gets "compressed" flat and springs back. */
+  .nf-404 {
+    width: fit-content;
+    transform-origin: 50% 100%;
+    animation:
+      rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      nf-squash 1s cubic-bezier(0.2, 0, 0, 1) 0.55s both;
+  }
+  /* Hollow zero: the page is empty now, 0 KB. Stroke scales with the type. */
+  .nf-zero {
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.022em) var(--color-ink);
+  }
+  @keyframes nf-squash {
+    0% { transform: none; }
+    30% { transform: scale(1.08, 0.12); }
+    55% { transform: scale(0.97, 1.06); }
+    75% { transform: scale(1.01, 0.98); }
+    100% { transform: none; }
+  }
+  .nf-bar {
+    animation: nf-shrink 0.9s cubic-bezier(0.2, 0, 0, 1) 0.5s both;
+  }
+  @keyframes nf-shrink {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+</style>
+
+<script>
+  // Show the path they asked for. textContent, so a crafted URL can't inject markup.
+  let path = location.pathname;
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // Malformed escape like %E0: show it raw.
+  }
+  const el = document.getElementById('nf-path');
+  if (el && path !== '/404' && path !== '/404.html') el.textContent = path;
+
+  // Same shortcut the command palette listens for.
+  document.getElementById('nf-search')?.addEventListener('click', () => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+  });
+</script>

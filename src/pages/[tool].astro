@@ -48,7 +48,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={tool.description} jsonLd={jsonLd}>
+<Base title={title} description={tool.description} jsonLd={jsonLd} ogImage={`/og/${tool.slug}.png`}>
   <section class="mx-auto max-w-7xl px-5 pt-10 sm:pt-14">
     <nav class="label mb-4"><a href="/" class="hover:text-ink">All tools</a> / {tool.name}</nav>
     <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h1>

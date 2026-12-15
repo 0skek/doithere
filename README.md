@@ -76,7 +76,10 @@ pdf.js data files (CMaps, standard fonts, WASM decoders) are served from `/pdfjs
 
 ## Deploying (Cloudflare Pages)
 
-- Build command `npm run build`, output `dist`, env `SITE_URL=https://yourdomain.com`. The production branch on the Pages project is `master`.
+- Build command `npm run build`, output `dist`, env `SITE_URL=https://yourdomain.com` and `NODE_VERSION=24`. The production branch on the Pages project is `main`.
+- After a deploy, check every page answers `200` (and an unknown path `404`): `npx wrangler pages deployment list --project-name doithere` shows what's live. Test `_headers` locally with `npx wrangler pages dev dist`; `astro preview` ignores that file.
+- `public/_headers` sends a Content-Security-Policy whose `connect-src 'self'` stops page code from sending requests to any other server: the privacy claim, enforced by the browser. Only `/remove-background` and its worker may also reach `huggingface.co` and `cdn.jsdelivr.net`. Adding analytics or any other third-party script means adding its host there, and saying so on `/privacy`. Keep one block per path in `_headers`: when a path repeats, Pages keeps only the last block.
+- Share images (`/og/<page>.png`, 1200x630) are rendered at build time by `src/pages/og/[slug].png.ts` (satori + resvg, Bricolage from `@fontsource/bricolage-grotesque`). Tool and exam pages get theirs automatically; other pages use `/og/home.png`.
 - `public/_headers` sets COOP/COEP only on `/remove-background`, which needs threaded WASM. Don't make it site-wide: it breaks ad and donation embeds. Scripts under `/_astro/` also send COEP, because Chrome refuses to start a worker from an isolated page unless the worker script carries it too.
 - `scripts/postbuild.mjs` deletes the unused 26 MB onnxruntime binary Vite copies in, and fails the build if any file is over Pages' 25 MiB limit.
 

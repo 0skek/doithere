@@ -46,7 +46,7 @@ const jsonLd = [
 const others = EXAMS.filter((e) => e.id !== exam.id);
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title={title} description={description} jsonLd={jsonLd} ogImage={`/og/${exam.id}-photo-resize.png`}>
   <section class="mx-auto max-w-7xl px-5 pt-10 sm:pt-14">
     <nav class="label mb-4"><a href="/" class="hover:text-ink">All tools</a> / <a href={`/${tool.slug}`} class="hover:text-ink">Exam photo resizer</a> / {exam.short}</nav>
     <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{exam.short} photo & signature resizer</h1>

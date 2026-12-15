@@ -28,6 +28,7 @@ const jsonLd = [
     name: SITE.name,
     alternateName: SITE.alternateNames,
     url: home,
+    sameAs: SITE.sameAs,
     logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', Astro.site).toString(), width: 512, height: 512 },
   },
 ];
@@ -41,7 +42,7 @@ const jsonLd = [
         File tools that never see your files.
       </h1>
       <p class="rise mt-5 max-w-md text-lg text-pretty text-muted" style="animation-delay:120ms">
-        Everything runs on your device — even the AI. Drop a file and pick what to do.
+        {SITE.name} runs everything on your device — even the AI. Drop a file and pick what to do.
       </p>
     </div>
     <div class="rise" style="animation-delay:180ms">

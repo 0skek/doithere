@@ -9,10 +9,14 @@ interface Props {
   title: string;
   description: string;
   jsonLd?: object[];
+  /** Error pages: no canonical, kept out of search results. */
+  noindex?: boolean;
+  /** Share image path, built by src/pages/og/[slug].png.ts. */
+  ogImage?: string;
 }
-const { title, description, jsonLd = [] } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, ogImage: ogPath = '/og/home.png' } = Astro.props;
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
-const ogImage = new URL('/icon-512.png', Astro.site);
+const ogImage = new URL(ogPath, Astro.site);
 const paletteTools = TOOLS.map(({ id, slug, name, summary, keywords }) => ({ id, slug, name, summary, keywords }));
 ---
 
@@ -23,7 +27,7 @@ const paletteTools = TOOLS.map(({ id, slug, name, summary, keywords }) => ({ id,
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -34,10 +38,13 @@ const paletteTools = TOOLS.map(({ id, slug, name, summary, keywords }) => ({ id,
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content={`${SITE.name} logo`} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body class="min-h-dvh">
@@ -60,10 +67,11 @@ const paletteTools = TOOLS.map(({ id, slug, name, summary, keywords }) => ({ id,
 
     <footer class="mt-24 border-t border-line">
       <div class="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>{SITE.tagline}</p>
+        <p>{SITE.tagline} <span class="whitespace-nowrap">{SITE.name} · doithere.site</span></p>
         <nav class="flex gap-5">
           <a class="hover:text-ink" href="/privacy">How privacy works</a>
           <a class="hover:text-ink" href="/">All tools</a>
+          <a class="hover:text-ink" href={SITE.sameAs[0]} rel="me noopener">Source on GitHub</a>
         </nav>
       </div>
     </footer>
